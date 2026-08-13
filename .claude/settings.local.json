@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 *)",
+      "Bash(ssh -o BatchMode=yes -o ConnectTimeout=8 root@109.73.203.162 \"cat /opt/matrici/.env | grep -v '^#' | grep -v '^$' | awk -F= '{print \\\\$1}'\")",
+      "Bash(rsync -avz --delete --exclude venv --exclude __pycache__ --exclude .git --exclude db.sqlite3 --exclude media --exclude staticfiles --exclude .claude --exclude deploy.log --exclude .DS_Store -e 'ssh -o ConnectTimeout=10' /Users/alexandrskvorcov/Downloads/music_cours/ root@109.73.203.162:/opt/matrici/app/)",
+      "Bash(ssh *)",
+      "Bash(rm -f /tmp/tkassa_cj.txt)",
+      "Bash(curl -s -c /tmp/tkassa_cj.txt https://matricimuziki.ru/login/)"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+[Unit]
+Description=Gunicorn for Matrici Muziki Django app
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=notify
+User=matrici
+Group=matrici
+WorkingDirectory=/opt/matrici/app
+EnvironmentFile=/opt/matrici/.env
+ExecStart=/opt/matrici/venv/bin/gunicorn \
+    --workers 3 \
+    --worker-class sync \
+    --bind unix:/run/matrici/gunicorn.sock \
+    --access-logfile /var/log/matrici/access.log \
+    --error-logfile /var/log/matrici/error.log \
+    --log-level info \
+    --timeout 60 \
+    matrici.wsgi:application
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=always
+RestartSec=5
+
+# Изолированный tmp каталог для UNIX-сокета
+RuntimeDirectory=matrici
+RuntimeDirectoryMode=0775
+
+[Install]
+WantedBy=multi-user.target

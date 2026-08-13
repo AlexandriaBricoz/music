@@ -1,0 +1,23 @@
+{% load static %}
+<section class="section section--tight{% if b.dark_theme %} section-dark{% endif %}"{% if b.anchor %} id="{{ b.anchor }}"{% endif %}>
+  <div class="container">
+    {% if b.title %}<h2 class="section-title section-title--left">{{ b.title }}</h2>{% endif %}
+    {% if b.subtitle %}<p class="lp-block-subtitle">{{ b.subtitle }}</p>{% endif %}
+    {% if b.media_file %}
+    <div class="hero-video">
+      <video src="{{ b.media_file.url }}" controls playsinline controlsList="nodownload"></video>
+    </div>
+    {% elif b.media_url %}
+    <div class="hero-video">
+      <iframe src="{{ b.media_embed_url }}" allowfullscreen allow="encrypted-media; picture-in-picture; fullscreen"></iframe>
+    </div>
+    {% else %}
+    <div class="product-dark">
+      <img src="{% static 'img/logo-wave.svg' %}" alt="" class="product-dark__icon">
+      <div class="product-dark__brand">МАТРИЦЫ МУЗЫКИ</div>
+      <div class="product-dark__script script">Белецкого</div>
+    </div>
+    {% endif %}
+    {% if b.body %}<div class="lp-text__body" style="margin-top: 24px;">{{ b.body|linebreaks }}</div>{% endif %}
+  </div>
+</section>

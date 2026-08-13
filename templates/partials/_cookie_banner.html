@@ -1,0 +1,48 @@
+{# Cookie-баннер (152-ФЗ + разъяснения РКН). Показывается один раз; согласие
+   пишется в localStorage. Технические cookies и так работают — они необходимы
+   для работы сайта (авторизация, корзина); баннер согласует именно эту работу
+   и служит доказательством уведомления пользователя. #}
+<div id="cookie-banner"
+     style="position:fixed; left:16px; right:16px; bottom:16px; z-index:9999;
+            max-width:960px; margin:0 auto; padding:16px 20px;
+            background:#111; color:#fff; border-radius:12px;
+            box-shadow:0 8px 24px rgba(0,0,0,0.25);
+            font-size:14px; line-height:1.4;
+            gap:16px; align-items:center; flex-wrap:wrap;
+            display:none;">
+  <div style="flex:1 1 320px;">
+    Мы используем файлы cookie, необходимые для работы сайта и авторизации.
+    Продолжая пользоваться сайтом, вы соглашаетесь с
+    <a href="{% url 'privacy' %}" style="color:#f4d24a; text-decoration:underline;">Политикой обработки персональных данных</a>.
+  </div>
+  <div style="display:flex; gap:8px;">
+    <button type="button" id="cookie-banner-accept"
+            style="padding:10px 20px; border:0; border-radius:8px;
+                   background:#d9b601; color:#111; font-weight:600; cursor:pointer;">
+      Хорошо
+    </button>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY = "mmb-cookie-consent-v1";
+  var el = document.getElementById("cookie-banner");
+  var btn = document.getElementById("cookie-banner-accept");
+  if (!el || !btn) return;
+  try { if (localStorage.getItem(KEY)) return; } catch(e) {}
+  el.style.display = "flex";
+  btn.addEventListener("click", function(){
+    try { localStorage.setItem(KEY, String(Date.now())); } catch(e) {}
+    el.style.display = "none";
+    // Best-effort фиксация согласия на сервере (для авторизованных пользователей
+    // — попадёт в UserConsent; для анонимов вьюха просто ответит 204).
+    try {
+      var csrf = document.cookie.match(/csrftoken=([^;]+)/);
+      fetch("{% url 'cookie_consent' %}", {
+        method: "POST", credentials: "same-origin",
+        headers: { "X-CSRFToken": csrf ? csrf[1] : "" }
+      });
+    } catch(e) {}
+  });
+})();
+</script>

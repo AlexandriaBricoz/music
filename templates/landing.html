@@ -1,0 +1,522 @@
+{% extends "base.html" %}
+{% load static landing_tags %}
+{% block title %}{% if landing.title %}{{ landing.title }} — Матрицы Музыки Белецкого{% else %}Матрицы Музыки Белецкого — обучение музыке{% endif %}{% endblock %}
+{% block header_class %} dark{% endblock %}
+
+{% block content %}
+{% if has_visible_blocks %}
+  {# ===== Hero берётся из настроек самого лендинга — как на главной ===== #}
+  <section class="hero">
+    <div class="container hero__inner">
+      <h1 class="hero__title">{% if landing.hero_title %}{{ landing.hero_title|linebreaksbr }}{% else %}В МУЗЫКУ —<br>ЛЕГКО И ПРОСТО{% endif %}</h1>
+      <p class="hero__subtitle">{{ landing.hero_subtitle|default:"Запатентованный метод Российского учёного" }}</p>
+      {% if landing.product and landing.product.cover %}
+      <div class="hero__cover">
+        <img src="{{ landing.product.cover.url }}" alt="{{ landing.product.title }}">
+      </div>
+      {% endif %}
+      <div class="hero__cta">
+        {% if landing.product %}
+          <a href="{% url 'checkout' landing.product.slug %}" class="btn btn-gold btn-cta">
+            <span>{{ landing.hero_cta_text|default:"Купить курс" }} — {{ landing.product.price_rub|floatformat:0 }} ₽</span>
+            <span class="btn-cta__arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+          </a>
+        {% else %}
+          <a href="{% url 'all_courses' %}" class="btn btn-gold btn-cta">
+            <span>{{ landing.hero_cta_text|default:"Начать учиться" }}</span>
+            <span class="btn-cta__arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  {# ===== Видео из hero-настроек лендинга — если задано, показывается сразу после hero ===== #}
+  {% if landing.hero_video_file or landing.hero_video_url %}
+  <section class="section section--tight">
+    <div class="container">
+      <div class="hero-video">
+        {% if landing.hero_video_file %}
+          <video src="{{ landing.hero_video_file.url }}" controls playsinline controlsList="nodownload"></video>
+        {% else %}
+          <iframe src="{{ landing.hero_video_embed_url }}" allowfullscreen allow="encrypted-media; picture-in-picture; fullscreen"></iframe>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% comment %}
+    ===== Круг ММБ из настроек лендинга — показывается, если админ выбрал круг
+    и не добавил ручной блок «Круг ММБ» в конструктор. =====
+  {% endcomment %}
+  {% if landing_circle and not has_circle_block %}
+  <section class="section section--circle" id="circle">
+    <div class="container">
+      {% if songs %}
+      <div class="circle-pills">
+        <button class="circle-pills__arrow" type="button" aria-label="Назад" id="songsPrev">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <div class="circle-pills__track" id="songsTrack">
+          {% for s in songs %}
+          <button type="button"
+                  class="hero-pill {% if forloop.first %}hero-pill--active{% endif %}"
+                  data-song-slug="{{ s.slug }}"
+                  data-song-melody="{{ s.melody }}"
+                  data-song-tempo="{{ s.tempo }}">{{ s.name }}</button>
+          {% endfor %}
+        </div>
+        <button class="circle-pills__arrow" type="button" aria-label="Вперёд" id="songsNext">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+
+      <div class="circle-play">
+        <button type="button" id="songPlayBtn" class="btn btn-gold">
+          <span class="circle-play__icon" aria-hidden="true">▶</span>
+          <span id="songPlayLabel">Играть «{{ songs.0.name }}»</span>
+        </button>
+        <button type="button" id="songStopBtn" class="btn btn-outline" hidden>
+          <span aria-hidden="true">■</span>
+          Стоп
+        </button>
+      </div>
+      {% endif %}
+
+      <div class="circle-wrap">
+        <div id="mmb-landing-circle" style="width: 560px; max-width: 100%;"></div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {# Блочный лендинг — конструктор #}
+  {% for b in visible_blocks %}
+    {% render_block b %}
+  {% endfor %}
+
+  {% if landing.product %}
+  <a href="{% url 'checkout' landing.product.slug %}" class="lp-sticky-cta">
+    <span class="lp-sticky-cta__price">{{ landing.product.price_rub|floatformat:0 }} ₽</span>
+    <span class="lp-sticky-cta__text">Купить</span>
+    <span class="lp-sticky-cta__arrow" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </span>
+  </a>
+  {% endif %}
+{% else %}
+<section class="hero">
+  <div class="container hero__inner">
+    <h1 class="hero__title">{% if landing.hero_title %}{{ landing.hero_title }}{% else %}В МУЗЫКУ —<br>ЛЕГКО И ПРОСТО{% endif %}</h1>
+    <p class="hero__subtitle">{{ landing.hero_subtitle|default:"Запатентованный метод Российского ученого" }}</p>
+    {% if landing.product and landing.product.cover %}
+    <div class="hero__cover">
+      <img src="{{ landing.product.cover.url }}" alt="{{ landing.product.title }}">
+    </div>
+    {% endif %}
+    <div class="hero__cta">
+      <a href="{% url 'all_courses' %}" class="btn btn-gold btn-cta">
+        <span>{{ landing.hero_cta_text|default:"Начать учиться" }}</span>
+        <span class="btn-cta__arrow" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--circle" id="circle">
+  <div class="container">
+    <div class="circle-pills">
+      <button class="circle-pills__arrow" type="button" aria-label="Назад" id="songsPrev">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <div class="circle-pills__track" id="songsTrack">
+        {% for s in songs %}
+        <button type="button"
+                class="hero-pill {% if forloop.first %}hero-pill--active{% endif %}"
+                data-song-slug="{{ s.slug }}"
+                data-song-melody="{{ s.melody }}"
+                data-song-tempo="{{ s.tempo }}">{{ s.name }}</button>
+        {% endfor %}
+      </div>
+      <button class="circle-pills__arrow" type="button" aria-label="Вперёд" id="songsNext">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+
+    <div class="circle-play">
+      <button type="button" id="songPlayBtn" class="btn btn-gold">
+        <span class="circle-play__icon" aria-hidden="true">▶</span>
+        <span id="songPlayLabel">Играть «{{ songs.0.name }}»</span>
+      </button>
+      <button type="button" id="songStopBtn" class="btn btn-outline" hidden>
+        <span aria-hidden="true">■</span>
+        Стоп
+      </button>
+    </div>
+
+    <div class="circle-wrap">
+      <div id="mmb-landing-circle" style="width: 560px; max-width: 100%;"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight" id="product">
+  <div class="container">
+    <h2 class="section-title section-title--left">Основы нового музыкального мышления</h2>
+    {% if landing.hero_video_file %}
+    <div class="hero-video">
+      <video src="{{ landing.hero_video_file.url }}" controls
+             controlsList="nodownload"></video>
+    </div>
+    {% elif landing.hero_video_url %}
+    <div class="hero-video">
+      <iframe src="{{ landing.hero_video_embed_url }}" allowfullscreen allow="encrypted-media; picture-in-picture; fullscreen"></iframe>
+    </div>
+    {% else %}
+    <div class="product-dark">
+      <img src="{% static 'img/logo-wave.svg' %}" alt="" class="product-dark__icon">
+      <div class="product-dark__brand">МАТРИЦЫ МУЗЫКИ</div>
+      <div class="product-dark__script script">Белецкого</div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section" id="author">
+  <div class="container">
+    <h2 class="section-title">Автор курса</h2>
+    <div class="author-card">
+      <div class="author-card__body">
+        <h3 class="author-card__name">{{ featured_author.author_name|default:"Белецкий Сергей Владимирович" }}</h3>
+        <p class="author-card__role">Заслуженный работник культуры РФ</p>
+        {% if featured_author.author_bio %}
+          <p class="author-card__bio">{{ featured_author.author_bio|linebreaksbr }}</p>
+        {% else %}
+        <ul class="author-card__list">
+          <li>Эксперт по развитию музыкальных способностей</li>
+          <li>Автор 5 патентов, 47 учебно-игровых методических пособий</li>
+          <li>Обладатель 7-ми золотых медалей международных Салонов изобретений</li>
+          <li>Основоположник новой общедоступной музыкальной системы «Матрицы музыки»</li>
+        </ul>
+        {% endif %}
+      </div>
+      <div class="author-card__photo"{% if featured_author.author_photo %} style="background-image: url('{{ featured_author.author_photo.url }}');"{% endif %}></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-grey" id="cases">
+  <div class="container">
+    <div class="cta-card">
+      <div class="cta-card__body">
+        <span class="cta-card__badge">15 СЕНТЯБРЯ СТАРТУЕТ ПЕРВЫЙ ПОТОК</span>
+        <h3 class="cta-card__title">МАТРИЦЫ МУЗЫКАЛЬНОГО МЫШЛЕНИЯ</h3>
+        <p class="cta-card__desc">Открывает возможности лёгкого вхождения в музыкальное пространство, формирует умение говорить и думать на музыкальном языке — «Феномен Моцарта». Музыкальное мышление гарантирует быстрое освоение любого музыкального инструмента.</p>
+        <div class="cta-card__price">
+          <span class="cta-card__price-now">49 950 ₽</span>
+          <span class="cta-card__price-old">99 900 ₽</span>
+          <span class="cta-card__price-note">*Пробный урок стоит 990 ₽</span>
+        </div>
+        <div class="cta-card__actions">
+          <a class="btn btn-gold" href="{% url 'all_courses' %}">Начать обучение</a>
+          <a class="btn btn-outline" href="{% url 'all_courses' %}">Попробовать пробный урок</a>
+        </div>
+      </div>
+      <div class="cta-card__visual">
+        <div id="mmb-cta-circle" style="width: 260px;"></div>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 56px;">
+      <a class="btn btn-gold" href="{% url 'all_courses' %}">Смотреть все курсы</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title section-title--left">Мнение учёных</h2>
+    <div class="scientists" id="scientistsCarousel">
+      <div class="scientists__viewport">
+        <div class="scientists__track">
+          {% for t in testimonials %}
+            {% with parts=t.author_name.splitlines %}
+            <article class="scientist-card">
+              <div class="scientist-card__head">
+                <div class="scientist-card__avatar">
+                  {% if t.author_photo %}<img src="{{ t.author_photo.url }}" alt="{{ parts.0 }}">{% else %}{{ parts.0|slice:":2"|upper }}{% endif %}
+                </div>
+              </div>
+              <div class="scientist-card__who">
+                <b class="scientist-card__name">{{ parts.0 }}</b>
+                {% if parts|length > 1 %}<span class="scientist-card__role">{{ parts.1 }}</span>{% endif %}
+                <p class="scientist-card__text">{{ t.text }}</p>
+              </div>
+            </article>
+            {% endwith %}
+          {% empty %}
+            <p style="grid-column: 1 / -1; color: var(--color-ink-56);">Пока нет отзывов учёных.</p>
+          {% endfor %}
+        </div>
+      </div>
+      {% if testimonials|length > 2 %}
+      <div class="scientists__controls">
+        <button type="button" class="scientists__arrow" data-dir="-1" aria-label="Назад">‹</button>
+        <div class="scientists__dots" id="scientistsDots"></div>
+        <button type="button" class="scientists__arrow" data-dir="1" aria-label="Вперёд">›</button>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--faq">
+  <div class="container">
+    <h2 class="section-title">Часто задаваемые вопросы</h2>
+    <div class="faq">
+      {% for f in faqs %}
+        <details class="faq-item">
+          <summary>{{ f.question }}</summary>
+          <div class="answer">{{ f.answer|linebreaksbr }}</div>
+        </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--founders" id="founders">
+  <div class="container">
+    <h2 class="section-title section-title--left">Основатели</h2>
+    <div class="founders-grid">
+      {% for f in founders %}
+        <div class="founder-card">
+          <div class="founder-card__photo">
+            {% if f.photo %}
+              <img src="{{ f.photo.url }}" alt="{{ f.name }}">
+            {% else %}
+              <div class="founder-card__avatar">{{ f.name|slice:":1"|upper }}</div>
+            {% endif %}
+          </div>
+          <b class="founder-card__name">{{ f.name }}</b>
+          {% if f.role %}<span class="founder-card__role">{{ f.role }}</span>{% endif %}
+          {% if f.bio %}<p class="founder-card__text">{{ f.bio }}</p>{% endif %}
+        </div>
+      {% empty %}
+        <p style="grid-column: 1 / -1; color: var(--color-ink-56);">Пока нет основателей.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{{ syllables_data|json_script:"syllablesData" }}
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const data = JSON.parse(document.getElementById("syllablesData").textContent);
+    const SYL = data.map(d => d.name);
+    const sounds = {};
+    data.forEach(d => { sounds[d.name] = d.audio_url; });
+    // Звуки колец — по позиции слога главного круга (см. CircleRing.sounds_by_main_position).
+    {% if landing_circle %}{% for r in landing_circle.rings.all %}{% if r.is_active %}{% for p in r.sounds_by_main_position %}sounds["{{ p.0 }}{{ r.suffix }}"] = "{{ p.1 }}";{% endfor %}{% endif %}{% endfor %}{% endif %}
+
+    {% if landing_circle %}
+    // Круг главной страницы настроен через админку → «Круги» → отметьте «Показывать на главной»
+    const customRings = [
+      {% for r in landing_circle.rings.all %}{% if r.is_active %}
+      {
+        position: "{{ r.position }}",
+        distance: {{ r.distance }},
+        syllables: [{% for s in r.syllables %}"{{ s }}"{% if not forloop.last %},{% endif %}{% endfor %}],
+        color: "{{ r.color }}",
+        opacity: {{ r.opacity }} / 100,
+        showTicks: {{ r.show_ticks|yesno:"true,false" }},
+        sounds: { {% for s in r.sounds.all %}"{{ s.syllable }}": {% if s.audio %}"{{ s.audio.url }}"{% else %}null{% endif %}{% if not forloop.last %},{% endif %}{% endfor %} },
+        cellColors: { {% for s in r.sounds.all %}{% if s.color %}"{{ s.syllable }}": "{{ s.color }}"{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} },
+        fadeBeats: { {% for s in r.sounds.all %}{% if s.fade_beats %}"{{ s.syllable }}": {{ s.fade_beats }}{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} }
+      }{% if not forloop.last %},{% endif %}
+      {% endif %}{% endfor %}
+    ];
+    const mainCellColors = { {% for s in landing_circle.sounds.all %}{% if s.color %}"{{ s.syllable }}": "{{ s.color }}"{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} };
+    const mainFadeBeats  = { {% for s in landing_circle.sounds.all %}{% if s.fade_beats %}"{{ s.syllable }}": {{ s.fade_beats }}{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} };
+    const landingCircleOpts = {
+      syllables: SYL,
+      showMainLabels: {{ landing_circle.show_main_syllables|yesno:"true,false" }},
+      sounds: sounds,
+      customRings: customRings,
+      soundsOn: {{ landing_circle.play_sounds|yesno:"true,false" }},
+      accent: "{{ landing_circle.accent_color }}",
+      fontSize: {{ landing_circle.font_size }},
+      tempoBpm: {{ landing_circle.tempo_bpm }},
+      mainCellColors: mainCellColors,
+      mainFadeBeats: mainFadeBeats,
+      useFigmaBackground: true,
+      {% if landing_circle.center_image %}centerImage: "{{ landing_circle.center_image.url }}",{% endif %}
+    };
+    if (document.getElementById("mmb-landing-circle"))
+      new MMBCircle("#mmb-landing-circle", { ...landingCircleOpts, size: 560 });
+    if (document.getElementById("mmb-cta-circle"))
+      new MMBCircle("#mmb-cta-circle",     { ...landingCircleOpts, size: 260 });
+    {% else %}
+    if (document.getElementById("mmb-landing-circle"))
+      new MMBCircle("#mmb-landing-circle", {
+        syllables: SYL, sounds: sounds, size: 560, useFigmaBackground: true,
+      });
+    if (document.getElementById("mmb-cta-circle"))
+      new MMBCircle("#mmb-cta-circle", {
+        syllables: SYL, sounds: sounds, size: 260, useFigmaBackground: true,
+      });
+    {% endif %}
+
+    // ===== Песни =====
+    const pills = Array.from(document.querySelectorAll(".circle-pills .hero-pill"));
+    const playBtn = document.getElementById("songPlayBtn");
+    const stopBtn = document.getElementById("songStopBtn");
+    const playLabel = document.getElementById("songPlayLabel");
+    const prevBtn = document.getElementById("songsPrev");
+    const nextBtn = document.getElementById("songsNext");
+
+    let currentTimer = null;
+
+    function selectPill(pill) {
+      pills.forEach(p => p.classList.remove("hero-pill--active"));
+      pill.classList.add("hero-pill--active");
+      playLabel.textContent = "Играть «" + pill.textContent.trim() + "»";
+      try { pill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) {}
+      stopPlayback();
+    }
+
+    function stopPlayback() {
+      if (currentTimer) { clearTimeout(currentTimer); currentTimer = null; }
+      playBtn.hidden = false;
+      stopBtn.hidden = true;
+      // Снять подсветку секторов круга
+      document.querySelectorAll("#mmb-landing-circle .mmb-sector").forEach(s => {
+        s.setAttribute("fill", "rgba(217,182,1,0)");
+        s.style.filter = "";
+      });
+    }
+
+    function flashSector(circleId, token) {
+      const root = document.querySelector(circleId);
+      if (!root) return;
+      const m = String(token).match(/^(.+?)(-?\d+)?$/);
+      if (!m) return;
+      const base = m[1], suffix = m[2] || "";
+      let el;
+      if (suffix) {
+        // Подсветка кольца по позиции главного слога: "ЗУ-1" → индекс "ЗУ" в SYL.
+        const idx = SYL.indexOf(base);
+        if (idx < 0) return;
+        const ring = root.querySelector('.mmb-custom-ring[data-ring-suffix="' + CSS.escape(suffix) + '"]');
+        if (!ring) return;
+        const sectors = ring.querySelectorAll('path[data-syllable]');
+        el = sectors[idx];
+      } else {
+        el = root.querySelector('.mmb-sector[data-syllable="' + CSS.escape(base) + '"]');
+      }
+      if (!el) return;
+      const oFill = el.getAttribute("fill"), oOp = el.getAttribute("opacity"), oFilter = el.style.filter;
+      el.setAttribute("fill", "rgba(217,182,1,0.65)");
+      el.setAttribute("opacity", "1");
+      el.style.filter = "drop-shadow(0 0 12px rgba(217,182,1,0.9))";
+      setTimeout(() => {
+        el.setAttribute("fill", oFill);
+        if (oOp !== null) el.setAttribute("opacity", oOp); else el.removeAttribute("opacity");
+        el.style.filter = oFilter || "";
+      }, 280);
+    }
+
+    function playMelody(pill) {
+      const tokens = pill.dataset.songMelody.split(/\s+/).filter(Boolean);
+      // tempo задан в BPM (ударов в минуту); длительность ноты = 60000 / BPM миллисекунд.
+      const bpm = parseInt(pill.dataset.songTempo, 10) || 100;
+      const noteMs = Math.round(60000 / Math.max(20, Math.min(300, bpm)));
+      let i = 0;
+      playBtn.hidden = true;
+      stopBtn.hidden = false;
+      function tick() {
+        if (i >= tokens.length) { stopPlayback(); return; }
+        const t = tokens[i++];
+        if (t !== "|" && sounds[t]) {
+          new Audio(sounds[t]).play().catch(() => {});
+          flashSector("#mmb-landing-circle", t);
+          flashSector("#mmb-cta-circle", t);
+        }
+        currentTimer = setTimeout(tick, noteMs);
+      }
+      tick();
+    }
+
+    pills.forEach(p => p.addEventListener("click", () => selectPill(p)));
+    if (playBtn) playBtn.addEventListener("click", () => {
+      const active = pills.find(p => p.classList.contains("hero-pill--active")) || pills[0];
+      if (active) playMelody(active);
+    });
+    if (stopBtn) stopBtn.addEventListener("click", stopPlayback);
+
+    function shift(dir) {
+      const idx = pills.findIndex(p => p.classList.contains("hero-pill--active"));
+      const next = (idx + dir + pills.length) % pills.length;
+      if (pills[next]) selectPill(pills[next]);
+    }
+    if (prevBtn) prevBtn.addEventListener("click", () => shift(-1));
+    if (nextBtn) nextBtn.addEventListener("click", () => shift( 1));
+
+    // ===== Слайдер «Мнение учёных» =====
+    initScientistsSlider();
+  });
+
+  function initScientistsSlider() {
+    const root = document.getElementById("scientistsCarousel");
+    if (!root) return;
+    const track = root.querySelector(".scientists__track");
+    const cards = Array.from(track.querySelectorAll(".scientist-card"));
+    if (cards.length === 0) return;
+
+    // Адаптивно: на мобайле 1 карточка/страница, иначе 2.
+    const perPage = () => window.innerWidth <= 768 ? 1 : 2;
+    let page = 0;
+
+    const dotsEl = document.getElementById("scientistsDots");
+    function pages() { return Math.max(1, Math.ceil(cards.length / perPage())); }
+    function renderDots() {
+      if (!dotsEl) return;
+      dotsEl.innerHTML = "";
+      const total = pages();
+      for (let i = 0; i < total; i++) {
+        const d = document.createElement("button");
+        d.type = "button";
+        d.className = "scientists__dot" + (i === page ? " scientists__dot--active" : "");
+        d.setAttribute("aria-label", "Страница " + (i + 1));
+        d.addEventListener("click", () => { page = i; apply(); });
+        dotsEl.appendChild(d);
+      }
+    }
+    function apply() {
+      const total = pages();
+      if (page < 0) page = 0;
+      if (page > total - 1) page = total - 1;
+      // Сдвигаем в пикселях с учётом gap между карточками — иначе на мобилке текст «съезжает».
+      const viewport = root.querySelector(".scientists__viewport");
+      const gap = parseInt(getComputedStyle(track).columnGap || getComputedStyle(track).gap, 10) || 0;
+      const step = viewport.clientWidth + gap;
+      track.style.transform = "translateX(" + (-step * page) + "px)";
+      renderDots();
+    }
+    function shift(dir) {
+      page = (page + dir + pages()) % pages();
+      apply();
+    }
+    root.querySelectorAll(".scientists__arrow").forEach(b => {
+      b.addEventListener("click", () => shift(parseInt(b.dataset.dir, 10) || 1));
+    });
+    window.addEventListener("resize", () => { apply(); });
+    apply();
+  }
+</script>
+{% endblock %}

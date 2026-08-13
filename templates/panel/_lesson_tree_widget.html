@@ -1,0 +1,79 @@
+{% comment %}Виджет-дерево для выбора уроков: Курс → Глава → Уроки.
+   Вся штука обёрнута в <details>, свёрнута по умолчанию.{% endcomment %}
+<details class="lesson-tree lesson-tree--collapsible" data-name="{{ widget.name }}"{% if widget.selected_count %} open{% endif %}>
+  <summary class="lesson-tree__summary">
+    <span class="lesson-tree__caret" aria-hidden="true">▸</span>
+    <span class="lesson-tree__summary-title">Уроки</span>
+    <span class="lesson-tree__counter">Выбрано:
+      <strong data-counter>{{ widget.selected_count }}</strong> из {{ widget.total_lessons }}
+    </span>
+    <span class="lesson-tree__hint">кликните, чтобы развернуть/свернуть</span>
+  </summary>
+
+  <div class="lesson-tree__toolbar">
+    <input type="search" class="lesson-tree__search" placeholder="Поиск уроков…" aria-label="Поиск">
+    <button type="button" class="lesson-tree__clear">Снять все</button>
+    <button type="button" class="lesson-tree__collapse">▲ Свернуть курсы</button>
+    <button type="button" class="lesson-tree__expand">▼ Развернуть курсы</button>
+  </div>
+
+  <div class="lesson-tree__body">
+    {% for course in widget.tree_courses %}
+    <details class="tree-course"{% if course.selected_in_course %} open{% endif %}>
+      <summary>
+        <span class="tree-caret" aria-hidden="true">▸</span>
+        <span class="tree-course__title">{{ course.title }}</span>
+        <span class="tree-badge" data-course-badge="{{ course.id }}">
+          {{ course.selected_in_course }}/{{ course.total_in_course }}
+        </span>
+        <span class="tree-actions">
+          <button type="button" class="tree-btn" data-select-course="{{ course.id }}">
+            Все
+          </button>
+          <button type="button" class="tree-btn tree-btn--ghost" data-deselect-course="{{ course.id }}">
+            Ни одного
+          </button>
+        </span>
+      </summary>
+      <div class="tree-course__body">
+        {% for chapter in course.chapters %}
+        <details class="tree-chapter"{% if chapter.selected_in_chapter %} open{% endif %}>
+          <summary>
+            <span class="tree-caret" aria-hidden="true">▸</span>
+            <span class="tree-chapter__title">{{ chapter.title }}</span>
+            <span class="tree-badge" data-chapter-badge="{{ chapter.id }}">
+              {{ chapter.selected_in_chapter }}/{{ chapter.lessons|length }}
+            </span>
+            <span class="tree-actions">
+              <button type="button" class="tree-btn tree-btn--sm" data-select-chapter="{{ chapter.id }}">
+                Все
+              </button>
+            </span>
+          </summary>
+          <ul class="tree-lessons">
+            {% for lesson in chapter.lessons %}
+            <li>
+              <label class="tree-lesson"
+                     data-course-id="{{ course.id }}"
+                     data-chapter-id="{{ chapter.id }}"
+                     data-title="{{ lesson.title|lower }}">
+                <input type="checkbox"
+                       name="{{ widget.name }}"
+                       value="{{ lesson.id }}"
+                       data-course-id="{{ course.id }}"
+                       data-chapter-id="{{ chapter.id }}"
+                       {% if lesson.id in widget.selected_ids %}checked{% endif %}>
+                <span class="tree-lesson__title">{{ lesson.title }}</span>
+              </label>
+            </li>
+            {% endfor %}
+          </ul>
+        </details>
+        {% endfor %}
+      </div>
+    </details>
+    {% empty %}
+    <div class="lesson-tree__empty">Уроков пока нет — сначала создайте курс с главами и уроками.</div>
+    {% endfor %}
+  </div>
+</details>

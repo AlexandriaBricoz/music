@@ -1,0 +1,132 @@
+{% extends "panel/_base.html" %}
+{% load panel_tags %}
+{% block head_title %}{{ page_title }}{% endblock %}
+{% block panel_title %}{{ page_title }}{% endblock %}
+
+{% block panel_content %}
+
+<a href="{% url 'panel_circle_edit' task.id %}" class="panel-back">← {{ task.title }}</a>
+
+{% if ring %}
+<p class="lp-block-subtitle" style="margin-top: 8px;">
+  Автоматическое имя: <b>«{{ ring.display_name }}»</b> (суффикс мелодии <code>{{ ring.suffix }}</code>).
+  Имена слогов на этом кольце (в списке ниже) могут быть любыми — они отображаются как есть.
+  <br>
+  Но в мелодии пишите позицию по <b>главному</b> кругу с суффиксом. Например:
+  <code>{% for s in task.syllables|slice:":2" %}{{ s }}{{ ring.suffix }}{% if not forloop.last %} {% endif %}{% endfor %}</code>
+  — заиграет звук в позиции «{{ task.syllables.0 }}» и «{{ task.syllables.1 }}» этого кольца.
+</p>
+{% else %}
+<p class="lp-block-subtitle" style="margin-top: 8px;">
+  Имя кольца назначится автоматически по положению и уровню
+  (наружу → <code>Кольцо1</code>, <code>Кольцо2</code>; внутрь → <code>Кольцо-1</code>, <code>Кольцо-2</code>).
+  Слоги можно называть как угодно — на круге они отображаются как есть.
+  В <b>мелодии</b> звук в кольце адресуется через слог главного круга с суффиксом,
+  например <code>ТУ-1</code> = звук в позиции «ТУ» на кольце −1.
+</p>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="panel-form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+  <div class="panel-form__errors">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+  {% endif %}
+  <div class="panel-form__grid">
+    {% for field in form %}
+    {% with wtype=field|fieldwidget %}
+    <div class="field panel-form__field{% if field.errors %} has-error{% endif %}{% if wtype == 'CheckboxInput' %} field--checkbox{% endif %}{% if wtype == 'Textarea' %} field--wide{% endif %}">
+      {% if wtype == 'CheckboxInput' %}
+        <label class="checkbox">{{ field }}<span class="checkbox__box"></span>{{ field.label }}</label>
+      {% else %}
+        <label class="label{% if field.field.required %} label--required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+      {% endif %}
+      {% if field.help_text %}<small class="help">{{ field.help_text|safe }}</small>{% endif %}
+      {% for err in field.errors %}<span class="error-text">{{ err }}</span>{% endfor %}
+    </div>
+    {% endwith %}
+    {% endfor %}
+  </div>
+  <div class="panel-form__actions">
+    <div class="panel-form__actions-left">
+      {% if object %}
+        <button type="button" class="btn btn--danger"
+                data-delete-url="{{ delete_url }}"
+                data-delete-confirm="Удалить кольцо «{{ object }}»? Все его звуки тоже удалятся.">Удалить кольцо</button>
+      {% endif %}
+    </div>
+    <div class="panel-form__actions-right">
+      <a href="{{ back_url }}" class="btn btn--ghost">Отмена</a>
+      <button type="submit" class="btn btn--primary">Сохранить</button>
+    </div>
+  </div>
+</form>
+
+{% if ring %}
+<div class="panel-detail" style="margin-top: 24px;">
+  <div class="panel-detail__group-title">
+    <span>Настройки слогов этого кольца</span>
+  </div>
+  <p style="color: var(--color-ink-56); margin: 0 0 16px; font-size: var(--fs-14);">
+    Для каждого слога кольца можно задать индивидуальный цвет клетки, звук (mp3/wav)
+    и затухание в долях темпа круга ({{ task.tempo_bpm }} BPM).
+    Слоги кольца: <code>{{ ring.syllables_text }}</code>
+  </p>
+  <ul class="panel-detail__list">
+    {% for c in cells %}
+    <li class="panel-detail__row">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="display:inline-block; width:14px; height:14px; border-radius:3px;
+                     background:{% if c.sound.color %}{{ c.sound.color }}{% else %}{{ ring.color }}{% endif %};
+                     border:1px solid var(--color-grey-300);"></span>
+        <div>
+          <div style="font-weight: 500;">«{{ c.syllable }}»</div>
+          <div class="panel-detail__meta">
+            {% if c.sound %}
+              {% if c.sound.color %}цвет: <code>{{ c.sound.color }}</code>{% else %}цвет: как у кольца{% endif %}
+              · звук: {% if c.sound.audio %}{{ c.sound.audio.name|cut:"circles/audio_rings/" }}{% else %}нет{% endif %}
+              {% if c.sound.fade_beats %}· затухание: {{ c.sound.fade_beats|floatformat:"-2" }} долей{% endif %}
+            {% else %}
+              настройки не заданы (общий цвет, без звука)
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <span class="panel-detail__actions">
+        {% if c.sound %}
+          <a href="{% url 'panel_ring_sound_edit' c.sound.id %}" class="btn btn--ghost btn--sm">Открыть</a>
+          <button type="button" class="btn btn--ghost btn--sm" style="color: var(--color-error);"
+                  data-delete-url="{% url 'panel_delete' 'ringsnd' c.sound.id %}"
+                  data-delete-confirm="Удалить настройку слога «{{ c.syllable }}»?">Сбросить</button>
+        {% else %}
+          <a href="{% url 'panel_ring_sound_new' ring.id %}?syllable={{ c.syllable }}"
+             class="btn btn--primary btn--sm">Настроить</a>
+        {% endif %}
+      </span>
+    </li>
+    {% empty %}
+    <li style="color: var(--color-ink-56); padding: 12px 16px;">У кольца нет слогов. Заполните поле «Слоги (через запятую)» выше.</li>
+    {% endfor %}
+  </ul>
+
+  {% if orphan_sounds %}
+  <p style="margin: 16px 0 8px; color: var(--color-ink-56); font-size: var(--fs-12);">
+    Настройки для слогов, которых уже нет в кольце (можно удалить):
+  </p>
+  <ul class="panel-detail__list">
+    {% for s in orphan_sounds %}
+    <li class="panel-detail__row">
+      <div><strong>«{{ s.syllable }}»</strong> <span class="panel-detail__meta">не входит в кольцо</span></div>
+      <span class="panel-detail__actions">
+        <button type="button" class="btn btn--ghost btn--sm" style="color: var(--color-error);"
+                data-delete-url="{% url 'panel_delete' 'ringsnd' s.id %}"
+                data-delete-confirm="Удалить настройку слога «{{ s.syllable }}»?">Удалить</button>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

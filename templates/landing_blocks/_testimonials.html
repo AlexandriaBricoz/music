@@ -1,0 +1,124 @@
+<section class="section{% if b.dark_theme %} section-dark{% endif %}"{% if b.anchor %} id="{{ b.anchor }}"{% endif %}>
+  <div class="container">
+    <h2 class="section-title section-title--left">{{ b.title|default:"Мнение учёных" }}</h2>
+    {% if b.subtitle %}<p class="lp-block-subtitle">{{ b.subtitle }}</p>{% endif %}
+    {% comment %}
+      Если у блока есть свои items — используем их (title=имя, subtitle=роль,
+      text=отзыв, image=фото). Иначе fallback на глобальный список Testimonial.
+    {% endcomment %}
+    {% with items=b.items.all %}
+      {% if items %}
+        {% with count=items|length %}
+        <div class="scientists" id="scientistsCarousel-{{ b.id }}">
+          <div class="scientists__viewport">
+            <div class="scientists__track">
+              {% for it in items %}
+              <article class="scientist-card">
+                <div class="scientist-card__head">
+                  <div class="scientist-card__avatar">
+                    {% if it.image %}<img src="{{ it.image.url }}" alt="{{ it.title }}">{% else %}{{ it.title|slice:":2"|upper }}{% endif %}
+                  </div>
+                </div>
+                <div class="scientist-card__who">
+                  <b class="scientist-card__name">{{ it.title }}</b>
+                  {% if it.subtitle %}<span class="scientist-card__role">{{ it.subtitle }}</span>{% endif %}
+                  <p class="scientist-card__text">{{ it.text|linebreaksbr }}</p>
+                </div>
+              </article>
+              {% endfor %}
+            </div>
+          </div>
+          {% if count > 2 %}
+          <div class="scientists__controls">
+            <button type="button" class="scientists__arrow" data-dir="-1" aria-label="Назад">‹</button>
+            <div class="scientists__dots" id="scientistsDots-{{ b.id }}"></div>
+            <button type="button" class="scientists__arrow" data-dir="1" aria-label="Вперёд">›</button>
+          </div>
+          {% endif %}
+        </div>
+        {% endwith %}
+      {% else %}
+        <div class="scientists" id="scientistsCarousel-{{ b.id }}">
+          <div class="scientists__viewport">
+            <div class="scientists__track">
+              {% for t in testimonials %}
+                {% with parts=t.author_name.splitlines %}
+                <article class="scientist-card">
+                  <div class="scientist-card__head">
+                    <div class="scientist-card__avatar">
+                      {% if t.author_photo %}<img src="{{ t.author_photo.url }}" alt="{{ parts.0 }}">{% else %}{{ parts.0|slice:":2"|upper }}{% endif %}
+                    </div>
+                  </div>
+                  <div class="scientist-card__who">
+                    <b class="scientist-card__name">{{ parts.0 }}</b>
+                    {% if parts|length > 1 %}<span class="scientist-card__role">{{ parts.1 }}</span>{% endif %}
+                    <p class="scientist-card__text">{{ t.text }}</p>
+                  </div>
+                </article>
+                {% endwith %}
+              {% empty %}
+                <p class="lp-block-empty" style="grid-column: 1 / -1;">Пока нет отзывов. Добавь их в этот блок через «Элементы».</p>
+              {% endfor %}
+            </div>
+          </div>
+          {% if testimonials|length > 2 %}
+          <div class="scientists__controls">
+            <button type="button" class="scientists__arrow" data-dir="-1" aria-label="Назад">‹</button>
+            <div class="scientists__dots" id="scientistsDots-{{ b.id }}"></div>
+            <button type="button" class="scientists__arrow" data-dir="1" aria-label="Вперёд">›</button>
+          </div>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endwith %}
+  </div>
+</section>
+<script>
+(function(){
+  const rootId = "scientistsCarousel-{{ b.id }}";
+  const dotsId = "scientistsDots-{{ b.id }}";
+  function init(){
+    const root = document.getElementById(rootId);
+    if (!root) return;
+    const track = root.querySelector(".scientists__track");
+    if (!track) return;
+    const cards = Array.from(track.querySelectorAll(".scientist-card"));
+    if (cards.length === 0) return;
+    const perPage = () => window.innerWidth <= 768 ? 1 : 2;
+    let page = 0;
+    const dotsEl = document.getElementById(dotsId);
+    function pages(){ return Math.max(1, Math.ceil(cards.length / perPage())); }
+    function renderDots(){
+      if (!dotsEl) return;
+      dotsEl.innerHTML = "";
+      const total = pages();
+      for (let i = 0; i < total; i++){
+        const d = document.createElement("button");
+        d.type = "button";
+        d.className = "scientists__dot" + (i === page ? " scientists__dot--active" : "");
+        d.setAttribute("aria-label", "Страница " + (i + 1));
+        d.addEventListener("click", () => { page = i; apply(); });
+        dotsEl.appendChild(d);
+      }
+    }
+    function apply(){
+      const total = pages();
+      if (page < 0) page = 0;
+      if (page > total - 1) page = total - 1;
+      const viewport = root.querySelector(".scientists__viewport");
+      const gap = parseInt(getComputedStyle(track).columnGap || getComputedStyle(track).gap, 10) || 0;
+      const step = viewport.clientWidth + gap;
+      track.style.transform = "translateX(" + (-step * page) + "px)";
+      renderDots();
+    }
+    function shift(dir){ page = (page + dir + pages()) % pages(); apply(); }
+    root.querySelectorAll(".scientists__arrow").forEach(b => {
+      b.addEventListener("click", () => shift(parseInt(b.dataset.dir, 10) || 1));
+    });
+    window.addEventListener("resize", apply);
+    apply();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>

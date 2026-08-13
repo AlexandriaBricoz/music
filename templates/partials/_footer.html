@@ -1,0 +1,46 @@
+{% load static %}
+<footer class="site-footer">
+  <div class="container">
+    <a href="{% url 'landing' %}" class="footer-logo" aria-label="Матрицы Музыки Белецкого">
+      <img src="{% static 'img/logo/logo-full-gold.png' %}" alt="Матрицы Музыки Белецкого" width="220" height="180">
+    </a>
+    <div class="grid">
+      <div>
+        <h4>О сайте</h4>
+        <div class="links">
+          <a href="#author">Автор</a>
+          <a href="#product">Продукт</a>
+          <a href="{% url 'all_courses' %}">Курсы</a>
+          <a href="#founders">Основатели</a>
+          <a href="{% url 'agreement' %}">Пользовательское соглашение</a>
+          <a href="{% url 'offer' %}">Публичная оферта</a>
+          <a href="{% url 'privacy' %}">Политика обработки ПД</a>
+        </div>
+      </div>
+      <div>
+        <h4>Контакты</h4>
+        <div class="links">
+          {% if site %}
+            <a href="tel:{{ site.phone }}">{{ site.phone }}</a>
+            <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+          {% endif %}
+        </div>
+      </div>
+      <div>
+        <h4>Реквизиты</h4>
+        {% if site %}
+        <div class="links">
+          <span><b>ИП</b><br>{{ site.ip_name }}</span>
+          <span><b>ИНН</b><br>{{ site.inn }}</span>
+          <span><b>ОГРНИП</b><br>{{ site.ogrnip }}</span>
+          {% if site.legal_address %}<span><b>Адрес</b><br>{{ site.legal_address }}</span>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="copyright">
+      © {% now "Y" %} {% if site %}{{ site.ip_name }}{% endif %}. Все права защищены.
+      <span style="margin-left:12px; padding:2px 8px; border:1px solid var(--grey-3, #ccc); border-radius:4px; font-weight:600;">{{ site.age_rating|default:"6+" }}</span>
+    </div>
+  </div>
+</footer>

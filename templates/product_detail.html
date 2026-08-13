@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ product.title }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1>{{ product.title }}</h1>
+    <p style="color:var(--grey-4); max-width:780px;">{{ product.description|linebreaksbr }}</p>
+
+    {% if promo_landing %}
+      <div style="margin: 16px 0 8px;">
+        <a href="{{ promo_landing.get_absolute_url }}" class="btn btn-outline">
+          ↗ Открыть промо-страницу «{{ promo_landing.title }}»
+        </a>
+      </div>
+    {% endif %}
+
+    {% if is_owned %}
+      <div class="owned-banner">
+        <div class="owned-banner__icon">✓</div>
+        <div>
+          <div class="owned-banner__title">Курс уже у вас в личном кабинете</div>
+          <div class="owned-banner__sub">Продолжайте обучение с того места, где остановились.</div>
+        </div>
+        <a class="btn btn-gold" href="{% url 'course_detail' product.course.id %}">Открыть курс →</a>
+      </div>
+    {% else %}
+      <div style="display:flex; align-items:center; gap:24px; margin-top:32px; flex-wrap: wrap;">
+        <div class="card-price" style="font-size:28px;">{{ product.price_rub|floatformat:0 }} ₽</div>
+        {% if product.buyable_with_circles %}
+          <div class="coin">
+            <span class="coin-icon"></span> {{ product.price_circles }} кругов
+          </div>
+        {% endif %}
+        <a class="btn btn-gold" href="{% url 'checkout' product.slug %}">Купить</a>
+        {% if product.buyable_with_circles and user.is_authenticated %}
+          <form method="post" action="{% url 'buy_with_circles' product.id %}">
+            {% csrf_token %}
+            <button class="btn btn-outline">Купить за круги</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

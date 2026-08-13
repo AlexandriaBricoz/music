@@ -1,0 +1,51 @@
+<section class="hero{% if not b.dark_theme %} hero--light{% endif %}"{% if b.anchor %} id="{{ b.anchor }}"{% endif %}>
+  <div class="container hero__inner">
+    <h1 class="hero__title">{% if b.title %}{{ b.title|linebreaksbr }}{% else %}В МУЗЫКУ —<br>ЛЕГКО И ПРОСТО{% endif %}</h1>
+    <p class="hero__subtitle">{{ b.subtitle|default:"Запатентованный метод Российского ученого" }}</p>
+    {% if b.body %}
+    <div class="hero__desc">{{ b.body|linebreaks }}</div>
+    {% endif %}
+    {% if b.image %}
+    <div class="hero__cover">
+      <img src="{{ b.image.url }}" alt="{{ b.title|default:'' }}">
+    </div>
+    {% elif landing.product.cover %}
+    <div class="hero__cover">
+      <img src="{{ landing.product.cover.url }}" alt="{{ landing.product.title }}">
+    </div>
+    {% endif %}
+    <div class="hero__cta">
+      {% with url=b.resolved_button_url %}
+        {% if url or product %}
+          <a href="{% if url %}{{ url }}{% else %}{% url 'checkout' product.slug %}{% endif %}" class="btn btn-gold btn-cta">
+            <span>{{ b.button_text|default:"Купить курс" }}{% if product and not url %} — {{ product.price_rub|floatformat:0 }} ₽{% endif %}</span>
+            <span class="btn-cta__arrow" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
+          </a>
+        {% else %}
+          <a href="{% url 'all_courses' %}" class="btn btn-gold btn-cta">
+            <span>{{ b.button_text|default:"Начать учиться" }}</span>
+            <span class="btn-cta__arrow" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
+          </a>
+        {% endif %}
+      {% endwith %}
+    </div>
+  </div>
+</section>
+
+{% if b.media_file or b.media_url %}
+<section class="section section--tight{% if not b.dark_theme %} section--tight-light{% endif %}">
+  <div class="container">
+    <div class="hero-video">
+      {% if b.media_file %}
+        <video src="{{ b.media_file.url }}" controls playsinline controlsList="nodownload"></video>
+      {% else %}
+        <iframe src="{{ b.media_embed_url }}" allowfullscreen allow="encrypted-media; picture-in-picture; fullscreen"></iframe>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}

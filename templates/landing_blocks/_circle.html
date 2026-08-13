@@ -1,0 +1,169 @@
+{% load static %}
+<section class="section section--circle{% if b.dark_theme %} section-dark{% endif %}" id="{{ b.anchor|default:'circle' }}">
+  <div class="container">
+    {% if b.title %}<h2 class="section-title">{{ b.title }}</h2>{% endif %}
+    {% if b.subtitle %}<p class="lp-block-subtitle lp-block-subtitle--center">{{ b.subtitle }}</p>{% endif %}
+    {% if b.body %}<div class="lp-text__body" style="margin-bottom: 24px;">{{ b.body|linebreaks }}</div>{% endif %}
+
+    {% if circle_task %}
+      {% if songs %}
+      <div class="circle-pills">
+        <button class="circle-pills__arrow" type="button" aria-label="Назад" id="lpBlk{{ b.id }}Prev">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <div class="circle-pills__track">
+          {% for s in songs %}
+          <button type="button" class="hero-pill {% if forloop.first %}hero-pill--active{% endif %}"
+                  data-blk="{{ b.id }}"
+                  data-song-melody="{{ s.melody }}"
+                  data-song-tempo="{{ s.tempo }}">{{ s.name }}</button>
+          {% endfor %}
+        </div>
+        <button class="circle-pills__arrow" type="button" aria-label="Вперёд" id="lpBlk{{ b.id }}Next">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+
+      <div class="circle-play">
+        <button type="button" id="lpBlk{{ b.id }}Play" class="btn btn-gold">
+          <span class="circle-play__icon" aria-hidden="true">▶</span>
+          <span id="lpBlk{{ b.id }}Label">Играть «{{ songs.0.name }}»</span>
+        </button>
+        <button type="button" id="lpBlk{{ b.id }}Stop" class="btn btn-outline" hidden>
+          <span aria-hidden="true">■</span>Стоп
+        </button>
+      </div>
+      {% endif %}
+
+      <div class="circle-wrap">
+        <div id="mmb-lp-block-circle-{{ b.id }}" style="width: 560px; max-width: 100%;"></div>
+      </div>
+      <script src="{% static 'js/mmb-circle.js' %}?v=7"></script>
+      <script>
+      (function() {
+        document.addEventListener("DOMContentLoaded", function() {
+          if (typeof MMBCircle === "undefined") return;
+          const STATIC_BASE = "{% static 'audio/syllables/' %}";
+          const GLOBAL_SYL = ["ТУ","РЭ","МО","МИ","ФА","ЗУ","СО","ЛО","ЛЯ","ЦУ","СИ","ДО"];
+          const SYL = [{% for s in circle_task.syllables %}"{{ s }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+          const dbSounds = { {% for s in circle_task.sounds.all %}"{{ s.syllable }}": {% if s.audio %}"{{ s.audio.url }}"{% else %}null{% endif %}{% if not forloop.last %},{% endif %}{% endfor %} };
+          const sounds = {};
+          SYL.forEach((s) => {
+            if (dbSounds[s]) { sounds[s] = dbSounds[s]; return; }
+            const idx = GLOBAL_SYL.indexOf(s);
+            if (idx >= 0) sounds[s] = STATIC_BASE + String(idx).padStart(2,"0") + "_" + s + ".wav";
+          });
+          const mainCellColors = { {% for s in circle_task.sounds.all %}{% if s.color %}"{{ s.syllable }}": "{{ s.color }}"{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} };
+          const mainFadeBeats  = { {% for s in circle_task.sounds.all %}{% if s.fade_beats %}"{{ s.syllable }}": {{ s.fade_beats }}{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} };
+          // Звуки колец — по позиции слога главного круга. Токен мелодии "ЗУ-1" играет
+          // звук в кольце с суффиксом "-1" на позиции 5 (индекс "ЗУ" в главном),
+          // независимо от того, как этот слот назван на самом кольце.
+          {% for r in circle_task.rings.all %}{% if r.is_active %}{% for p in r.sounds_by_main_position %}sounds["{{ p.0 }}{{ r.suffix }}"] = "{{ p.1 }}";{% endfor %}{% endif %}{% endfor %}
+          const customRings = [
+            {% for r in circle_task.rings.all %}{% if r.is_active %}
+            {
+              position: "{{ r.position }}",
+              distance: {{ r.distance }},
+              syllables: [{% for s in r.syllables %}"{{ s }}"{% if not forloop.last %},{% endif %}{% endfor %}],
+              color: "{{ r.color }}",
+              opacity: {{ r.opacity }} / 100,
+              showTicks: {{ r.show_ticks|yesno:"true,false" }},
+              sounds: { {% for s in r.sounds.all %}"{{ s.syllable }}": {% if s.audio %}"{{ s.audio.url }}"{% else %}null{% endif %}{% if not forloop.last %},{% endif %}{% endfor %} },
+              cellColors: { {% for s in r.sounds.all %}{% if s.color %}"{{ s.syllable }}": "{{ s.color }}"{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} },
+              fadeBeats: { {% for s in r.sounds.all %}{% if s.fade_beats %}"{{ s.syllable }}": {{ s.fade_beats }}{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} }
+            }{% if not forloop.last %},{% endif %}
+            {% endif %}{% endfor %}
+          ];
+          new MMBCircle("#mmb-lp-block-circle-{{ b.id }}", {
+            syllables: SYL,
+            showMainLabels: {{ circle_task.show_main_syllables|yesno:"true,false" }},
+            sounds: sounds,
+            customRings: customRings,
+            mainCellColors: mainCellColors,
+            mainFadeBeats: mainFadeBeats,
+            soundsOn: {{ circle_task.play_sounds|yesno:"true,false" }},
+            accent: "{{ circle_task.accent_color }}",
+            fontSize: {{ circle_task.font_size }},
+            tempoBpm: {{ circle_task.tempo_bpm }},
+            useFigmaBackground: true,
+            {% if circle_task.center_image %}centerImage: "{{ circle_task.center_image.url }}",{% endif %}
+          });
+          {% if songs %}
+          // ==== Плеер мелодий ====
+          const pills = Array.from(document.querySelectorAll('.hero-pill[data-blk="{{ b.id }}"]'));
+          const playBtn = document.getElementById("lpBlk{{ b.id }}Play");
+          const stopBtn = document.getElementById("lpBlk{{ b.id }}Stop");
+          const label = document.getElementById("lpBlk{{ b.id }}Label");
+          const prev = document.getElementById("lpBlk{{ b.id }}Prev");
+          const next = document.getElementById("lpBlk{{ b.id }}Next");
+          let timer = null;
+          function stop() {
+            if (timer) { clearTimeout(timer); timer = null; }
+            playBtn.hidden = false; stopBtn.hidden = true;
+            document.querySelectorAll("#mmb-lp-block-circle-{{ b.id }} .mmb-sector").forEach(s => { s.setAttribute("fill", "rgba(217,182,1,0)"); s.style.filter = ""; });
+          }
+          function flash(token) {
+            const root = document.getElementById("mmb-lp-block-circle-{{ b.id }}");
+            if (!root) return;
+            const m = String(token).match(/^(.+?)(-?\d+)?$/);
+            if (!m) return;
+            const base = m[1], suffix = m[2] || "";
+            let el;
+            if (suffix) {
+              // Подсветка кольца по позиции главного слога: "ЗУ-1" → индекс "ЗУ" в SYL.
+              const idx = SYL.indexOf(base);
+              if (idx < 0) return;
+              const ring = root.querySelector('.mmb-custom-ring[data-ring-suffix="' + CSS.escape(suffix) + '"]');
+              if (!ring) return;
+              const sectors = ring.querySelectorAll('path[data-syllable]');
+              el = sectors[idx];
+            } else {
+              el = root.querySelector('.mmb-sector[data-syllable="' + CSS.escape(base) + '"]');
+            }
+            if (!el) return;
+            const oFill = el.getAttribute("fill"), oOp = el.getAttribute("opacity"), oFilter = el.style.filter;
+            el.setAttribute("fill", "rgba(217,182,1,0.65)");
+            el.setAttribute("opacity", "1");
+            el.style.filter = "drop-shadow(0 0 12px rgba(217,182,1,0.9))";
+            setTimeout(() => {
+              el.setAttribute("fill", oFill);
+              if (oOp !== null) el.setAttribute("opacity", oOp); else el.removeAttribute("opacity");
+              el.style.filter = oFilter || "";
+            }, 280);
+          }
+          function select(p) {
+            pills.forEach(pp => pp.classList.remove("hero-pill--active"));
+            p.classList.add("hero-pill--active");
+            label.textContent = "Играть «" + p.textContent.trim() + "»";
+            try { p.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch(e){}
+            stop();
+          }
+          function play(p) {
+            const tokens = p.dataset.songMelody.split(/\s+/).filter(Boolean);
+            const bpm = parseInt(p.dataset.songTempo, 10) || 100;
+            const noteMs = Math.round(60000 / Math.max(20, Math.min(300, bpm)));
+            let i = 0;
+            playBtn.hidden = true; stopBtn.hidden = false;
+            function tick() {
+              if (i >= tokens.length) { stop(); return; }
+              const t = tokens[i++];
+              if (t !== "|" && sounds[t]) { new Audio(sounds[t]).play().catch(() => {}); flash(t); }
+              timer = setTimeout(tick, noteMs);
+            }
+            tick();
+          }
+          pills.forEach(p => p.addEventListener("click", () => select(p)));
+          playBtn.addEventListener("click", () => { const a = pills.find(p => p.classList.contains("hero-pill--active")) || pills[0]; if (a) play(a); });
+          stopBtn.addEventListener("click", stop);
+          function shift(d) { const i = pills.findIndex(p => p.classList.contains("hero-pill--active")); const n = (i + d + pills.length) % pills.length; if (pills[n]) select(pills[n]); }
+          if (prev) prev.addEventListener("click", () => shift(-1));
+          if (next) next.addEventListener("click", () => shift(1));
+          {% endif %}
+        });
+      })();
+      </script>
+    {% else %}
+      <p class="lp-block-empty">Круг не привязан. В настройках лендинга укажите «Круг на странице».</p>
+    {% endif %}
+  </div>
+</section>

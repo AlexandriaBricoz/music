@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Бонусная программа — Матрицы Музыки Белецкого{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+
+    <div class="bonus-hero">
+      <div>
+        <h1 class="bonus-hero__title">Бонусная программа —<br><b>МАТРИЦЫ МУЗЫКАЛЬНОГО МЫШЛЕНИЯ</b></h1>
+        <p style="color:var(--grey-4); max-width:520px; margin-top:16px;">
+          «Золотой круг ММБ» — внутренняя бонусная награда за покупки и активность в курсе.
+        </p>
+      </div>
+      <div class="bonus-hero__circle">
+        <div id="mmb-bonus-circle" style="width: 320px; max-width: 100%;"></div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:6px; color:var(--grey-4); font-size:13px;">До нового уровня</div>
+    <div class="progress progress--gold"><i style="width:{{ percent }}%;"></i></div>
+    <div class="progress-text"><span></span><span class="pct" style="color:var(--gold)">{{ percent }}%</span></div>
+
+    <div class="bonus-stats">
+      <div class="bonus-stat">
+        <div class="bonus-stat__icon" style="background:#f4e9c5;">💳</div>
+        <div class="bonus-stat__val">{{ user.golden_circles }}</div>
+        <div class="bonus-stat__lbl">Потрачено<br>Круги</div>
+      </div>
+      <div class="bonus-stat">
+        <div class="bonus-stat__icon" style="background:#d8efd5;">⤓</div>
+        <div class="bonus-stat__val">{{ user.golden_circles }}</div>
+        <div class="bonus-stat__lbl">Получено<br>Круги</div>
+      </div>
+      <div class="bonus-stat">
+        <div class="bonus-stat__icon" style="background:#e7e7e7;">📊</div>
+        <div class="bonus-stat__val">{{ next_level_at }}</div>
+        <div class="bonus-stat__lbl">До нового<br>Уровень</div>
+      </div>
+      <div class="bonus-stat">
+        <div class="bonus-stat__icon" style="background:#fff0c2;">🏆</div>
+        <div class="bonus-stat__val">{{ user.level }}</div>
+        <div class="bonus-stat__lbl">Достижения<br>Уровень</div>
+      </div>
+    </div>
+
+    <h2 class="block-title" style="margin-top:48px;">Каталог наград</h2>
+    <p style="color: var(--grey-4); font-size: 14px; margin-bottom: 20px;">
+      Обменивайте золотые круги ММБ на награды. Ваш баланс: <strong>{{ user.golden_circles }}</strong> <span class="coin-icon" style="vertical-align:-4px;"></span>
+    </p>
+    <div class="rewards-grid">
+      {% for p in rewards %}
+        <div class="reward-card {% if user.golden_circles >= p.price_circles %}reward-card--available{% endif %}">
+          <div class="reward-card__cover">
+            {% if p.cover %}
+              <img src="{{ p.cover.url }}" alt="{{ p.title }}">
+            {% else %}
+              <div class="reward-card__cover-emoji">
+                {% if 'сертификат' in p.title|lower %}🎓
+                {% elif 'значок' in p.title|lower %}🎖
+                {% elif 'книга' in p.title|lower %}📚
+                {% elif 'мастер-класс' in p.title|lower %}🎬
+                {% elif 'консультация' in p.title|lower %}🎧
+                {% elif 'поддержка' in p.title|lower %}⭐
+                {% else %}🎁{% endif %}
+              </div>
+            {% endif %}
+          </div>
+          <div class="reward-card__body">
+            <div class="reward-card__title">{{ p.title }}</div>
+            {% if p.short_description %}
+              <div class="reward-card__desc">{{ p.short_description }}</div>
+            {% endif %}
+            <div class="reward-card__cta">
+              <span class="reward-card__price">
+                {{ p.price_circles }} <span class="coin-icon" style="vertical-align:-4px;"></span>
+              </span>
+              {% if user.is_authenticated %}
+                {% if user.golden_circles >= p.price_circles %}
+                  <form method="post" action="{% url 'buy_with_circles' p.id %}" style="margin:0;">
+                    {% csrf_token %}
+                    <button class="btn btn-gold btn-sm" type="submit">Обменять</button>
+                  </form>
+                {% else %}
+                  <button class="btn btn-outline btn-sm" disabled title="Не хватает {{ p.price_circles|add:'-'|add:user.golden_circles|cut:'-' }} кругов">
+                    Не хватает
+                  </button>
+                {% endif %}
+              {% else %}
+                <a href="{% url 'login' %}" class="btn btn-outline btn-sm">Войти для обмена</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <p style="grid-column: 1 / -1; color:var(--grey-4);">Скоро здесь появятся награды.</p>
+      {% endfor %}
+    </div>
+
+    <div style="text-align:center; margin-top:24px;">
+      <a class="btn btn-outline" href="{% url 'all_courses' %}">Смотреть весь каталог  →</a>
+    </div>
+
+    <h2 class="block-title" style="margin-top:64px;">Доска почёта</h2>
+    <table class="honor-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>ФИО</th>
+          <th>Лучший результат</th>
+          <th>Круги ММБ</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in honors %}
+        <tr>
+          <td>
+            {% if h.rank == 1 %}<span class="medal medal--gold"></span>
+            {% elif h.rank == 2 %}<span class="medal medal--silver"></span>
+            {% elif h.rank == 3 %}<span class="medal medal--bronze"></span>
+            {% else %}<span class="medal medal--num">{{ h.rank }}</span>{% endif %}
+          </td>
+          <td>{{ h.user.full_name }}</td>
+          <td>{{ h.score }}</td>
+          <td><span class="coin">{{ h.user.golden_circles }} <span class="coin-icon"></span></span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2 class="block-title" style="text-align:center; margin-top:64px;">Правила программы</h2>
+    <div class="faq">
+      {% for f in faqs %}
+        <details class="faq-item">
+          <summary>{{ f.question }}</summary>
+          <div class="answer">{{ f.answer|linebreaksbr }}</div>
+        </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const AUDIO_BASE = "{% static 'audio/syllables/' %}";
+    const SYL = ["ТУ","РЭ","МО","МИ","ФА","ЗУ","СО","ЛО","ЛЯ","ЦУ","СИ","ДО"];
+    const sounds = {};
+    SYL.forEach((s, i) => {
+      sounds[s] = AUDIO_BASE + String(i).padStart(2, "0") + "_" + s + ".wav";
+    });
+    new MMBCircle("#mmb-bonus-circle", {
+      syllables: SYL,
+      sounds: sounds,
+      size: 320,
+      useFigmaBackground: true,
+    });
+  });
+</script>
+{% endblock %}

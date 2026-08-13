@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load static panel_tags %}
+{% block title %}Все курсы — Матрицы Музыки Белецкого{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Все курсы</h2>
+
+    <div class="author-block" style="margin-bottom: 48px;">
+      <div>
+        <h3>МАТРИЦЫ МУЗЫКАЛЬНОГО МЫШЛЕНИЯ</h3>
+        <p>Уникальная авторская методика, которая открывает возможности легкого вхождения в музыкальное пространство.</p>
+        <div class="author-block__actions">
+          <a class="btn btn-gold" href="#cards">Записаться на курс</a>
+          <a class="btn btn-outline" href="#cards">Подробнее о методике</a>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:center;">
+        <div id="mmb-allcourses-circle" style="width: 240px;"></div>
+      </div>
+    </div>
+
+    <div class="cards" id="cards">
+      {% for p in products %}
+        {% with buy_url=promo_urls|get_item:p.id %}
+        <div class="card{% if p.course.id in owned_course_ids %} card--owned{% endif %}">
+          {% if p.course.id in owned_course_ids %}
+            <span class="card__owned-badge" title="Вы уже купили этот курс">✓ Куплено</span>
+          {% endif %}
+          <a href="{% url 'product_detail' p.slug %}" class="card__link" aria-label="Открыть карточку курса «{{ p.title }}»">
+            {% if p.cover %}<img src="{{ p.cover.url }}" class="card-img" alt="">{% else %}<div class="card-img"></div>{% endif %}
+            <div class="card-body">
+              <div class="card-title">{{ p.title }}</div>
+              <div class="card-row"><span>{{ p.course.lessons_count }} уроков</span></div>
+            </div>
+          </a>
+          <div class="card-body card-body--cta">
+            <div class="card-cta">
+              {% if p.course.id in owned_course_ids %}
+                <span class="card-price" style="color: var(--green, #00C974);">В моих курсах</span>
+                <a href="{% url 'course_detail' p.course.id %}" class="btn btn-outline">Открыть →</a>
+              {% else %}
+                <span class="card-price">{{ p.price_rub|floatformat:0 }} ₽</span>
+                {% if buy_url %}
+                  <a href="{{ buy_url }}" class="btn btn-gold">Купить</a>
+                {% else %}
+                  <a href="{% url 'product_detail' p.slug %}" class="btn btn-gold">Купить</a>
+                {% endif %}
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endwith %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-grey">
+  <div class="container">
+    <h2 class="section-title">Часто задаваемые вопросы</h2>
+    <div class="faq">
+      {% for f in faqs %}
+        <details class="faq-item">
+          <summary>{{ f.question }}</summary>
+          <div class="answer">{{ f.answer|linebreaksbr }}</div>
+        </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title section-title--left">Отзывы</h2>
+    <div class="cards" style="grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));">
+      {% for f in founders %}
+        <div class="card" style="padding:20px; text-align:center; background:#1a1a1a; color:#fff;">
+          <div style="width:140px; height:140px; border-radius:50%; margin:0 auto 12px; background:#333;"></div>
+          <b>{{ f.name }}</b>
+          <p style="color:var(--gold); margin-top:8px; font-size:13px;">{{ f.role }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const AUDIO_BASE = "{% static 'audio/syllables/' %}";
+    const SYL = ["ТУ","РЭ","МО","МИ","ФА","ЗУ","СО","ЛО","ЛЯ","ЦУ","СИ","ДО"];
+    const sounds = {};
+    SYL.forEach((s, i) => {
+      sounds[s] = AUDIO_BASE + String(i).padStart(2, "0") + "_" + s + ".wav";
+    });
+    new MMBCircle("#mmb-allcourses-circle", {
+      syllables: SYL,
+      sounds: sounds,
+      size: 240,
+      useFigmaBackground: true,
+    });
+  });
+</script>
+{% endblock %}

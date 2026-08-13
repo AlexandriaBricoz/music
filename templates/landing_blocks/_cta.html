@@ -1,0 +1,92 @@
+{% load static %}
+<section class="section section-grey{% if b.dark_theme %} section-dark{% endif %}"{% if b.anchor %} id="{{ b.anchor|default:'cases' }}"{% endif %}>
+  <div class="container">
+    <div class="cta-card">
+      <div class="cta-card__body">
+        {% if b.subtitle %}<span class="cta-card__badge">{{ b.subtitle }}</span>{% endif %}
+        {% if b.title %}<h3 class="cta-card__title">{{ b.title }}</h3>{% endif %}
+        {% if b.body %}<p class="cta-card__desc">{{ b.body|linebreaks }}</p>{% endif %}
+        {% if product %}
+          <div class="cta-card__price">
+            <span class="cta-card__price-now">{{ product.price_rub|floatformat:0 }} ₽</span>
+            {% if product.old_price_rub %}<span class="cta-card__price-old">{{ product.old_price_rub|floatformat:0 }} ₽</span>{% endif %}
+          </div>
+        {% endif %}
+        <div class="cta-card__actions">
+          {% with url=b.resolved_button_url %}
+            {% if url %}
+              <a class="btn btn-gold" href="{{ url }}">{{ b.button_text|default:"Купить" }}</a>
+            {% elif product %}
+              <a class="btn btn-gold" href="{% url 'checkout' product.slug %}">{{ b.button_text|default:"Купить курс" }}</a>
+            {% else %}
+              <a class="btn btn-gold" href="{% url 'all_courses' %}">{{ b.button_text|default:"К курсам" }}</a>
+            {% endif %}
+            {# Вторая кнопка: показываем ТОЛЬКО если админ добавил item — тогда title=текст, link_url=ссылка. #}
+            {% with second=b.items.first %}
+              {% if second and second.link_url %}
+                <a class="btn btn-outline" href="{{ second.link_url }}">{{ second.title|default:"Подробнее" }}</a>
+              {% endif %}
+            {% endwith %}
+          {% endwith %}
+        </div>
+      </div>
+      {% if landing.circle %}
+      <div class="cta-card__visual">
+        <div id="mmb-lp-cta-circle-{{ b.id }}" style="width: 260px;"></div>
+      </div>
+      <script src="{% static 'js/mmb-circle.js' %}?v=7"></script>
+      <script>
+      (function() {
+        document.addEventListener("DOMContentLoaded", function() {
+          if (typeof MMBCircle === "undefined") return;
+          const STATIC_BASE = "{% static 'audio/syllables/' %}";
+          const GLOBAL_SYL = ["ТУ","РЭ","МО","МИ","ФА","ЗУ","СО","ЛО","ЛЯ","ЦУ","СИ","ДО"];
+          const SYL = [{% for s in landing.circle.syllables %}"{{ s }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+          const dbSounds = { {% for s in landing.circle.sounds.all %}"{{ s.syllable }}": {% if s.audio %}"{{ s.audio.url }}"{% else %}null{% endif %}{% if not forloop.last %},{% endif %}{% endfor %} };
+          const sounds = {};
+          SYL.forEach((s) => {
+            if (dbSounds[s]) { sounds[s] = dbSounds[s]; return; }
+            const idx = GLOBAL_SYL.indexOf(s);
+            if (idx >= 0) sounds[s] = STATIC_BASE + String(idx).padStart(2,"0") + "_" + s + ".wav";
+          });
+          const mainCellColors = { {% for s in landing.circle.sounds.all %}{% if s.color %}"{{ s.syllable }}": "{{ s.color }}"{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} };
+          const mainFadeBeats  = { {% for s in landing.circle.sounds.all %}{% if s.fade_beats %}"{{ s.syllable }}": {{ s.fade_beats }}{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} };
+          // Звуки колец — по позиции слога главного круга (см. CircleRing.sounds_by_main_position).
+          {% for r in landing.circle.rings.all %}{% if r.is_active %}{% for p in r.sounds_by_main_position %}sounds["{{ p.0 }}{{ r.suffix }}"] = "{{ p.1 }}";{% endfor %}{% endif %}{% endfor %}
+          const customRings = [
+            {% for r in landing.circle.rings.all %}{% if r.is_active %}
+            {
+              position: "{{ r.position }}",
+              distance: {{ r.distance }},
+              syllables: [{% for s in r.syllables %}"{{ s }}"{% if not forloop.last %},{% endif %}{% endfor %}],
+              color: "{{ r.color }}",
+              opacity: {{ r.opacity }} / 100,
+              showTicks: {{ r.show_ticks|yesno:"true,false" }},
+              sounds: { {% for s in r.sounds.all %}"{{ s.syllable }}": {% if s.audio %}"{{ s.audio.url }}"{% else %}null{% endif %}{% if not forloop.last %},{% endif %}{% endfor %} },
+              cellColors: { {% for s in r.sounds.all %}{% if s.color %}"{{ s.syllable }}": "{{ s.color }}"{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} },
+              fadeBeats: { {% for s in r.sounds.all %}{% if s.fade_beats %}"{{ s.syllable }}": {{ s.fade_beats }}{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} }
+            }{% if not forloop.last %},{% endif %}
+            {% endif %}{% endfor %}
+          ];
+          new MMBCircle("#mmb-lp-cta-circle-{{ b.id }}", {
+            syllables: SYL,
+            showMainLabels: {{ landing.circle.show_main_syllables|yesno:"true,false" }},
+            sounds: sounds,
+            customRings: customRings,
+            mainCellColors: mainCellColors,
+            mainFadeBeats: mainFadeBeats,
+            soundsOn: {{ landing.circle.play_sounds|yesno:"true,false" }},
+            accent: "{{ landing.circle.accent_color }}",
+            fontSize: {{ landing.circle.font_size }},
+            tempoBpm: {{ landing.circle.tempo_bpm }},
+            useFigmaBackground: true,
+            {% if landing.circle.center_image %}centerImage: "{{ landing.circle.center_image.url }}",{% endif %}
+            size: 260,
+          });
+        });
+      })();
+      </script>
+      {% endif %}
+    </div>
+  </div>
+</section>

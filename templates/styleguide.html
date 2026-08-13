@@ -1,0 +1,430 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Styleguide — UI Kit{% endblock %}
+
+{% block extra_head %}
+<style>
+  .sg-section { padding: 48px 0; border-bottom: 1px solid var(--color-grey-200); }
+  .sg-section h2 { font-size: 32px; margin: 0 0 8px; }
+  .sg-section .sg-desc { color: var(--color-ink-56); margin: 0 0 32px; max-width: 720px; }
+  .sg-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 16px; }
+  .sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .sg-grid--lg { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .sg-tile { padding: 24px; border: 1px dashed var(--color-grey-300); border-radius: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .sg-tile__label { font-size: 12px; color: var(--color-ink-56); text-transform: uppercase; letter-spacing: 1px; }
+  .sg-token { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+  .sg-swatch { width: 48px; height: 48px; border-radius: 10px; border: 1px solid var(--color-grey-200); flex-shrink: 0; }
+  .sg-meta { font-family: monospace; font-size: 12px; color: var(--color-ink-56); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container" style="padding-top: 32px;">
+  <h1 style="margin-bottom: 8px;">Styleguide</h1>
+  <p class="sg-desc">UI Kit, собранный из <code>tokens.css</code>, <code>base.css</code> и <code>components/*.css</code>. Используется как точка контроля при перевёрстке страниц.</p>
+</div>
+
+<!-- ============ COLORS ============ -->
+<section class="sg-section">
+  <div class="container">
+    <h2>Цвета</h2>
+    <p class="sg-desc">Значения вытащены из Figma UI Kit (74:604). Не выдумывать новые — добавлять в <code>tokens.css</code>.</p>
+
+    <h4>Primary / Accent</h4>
+    <div class="sg-grid">
+      <div class="sg-token"><div class="sg-swatch" style="background:#D9B601"></div><div><b>--color-primary</b><br><span class="sg-meta">#D9B601</span></div></div>
+      <div class="sg-token"><div class="sg-swatch" style="background:#C8AC1B"></div><div><b>--color-primary-hover</b><br><span class="sg-meta">#C8AC1B</span></div></div>
+      <div class="sg-token"><div class="sg-swatch" style="background:#FFDD2D"></div><div><b>--color-primary-soft</b><br><span class="sg-meta">#FFDD2D</span></div></div>
+    </div>
+
+    <h4 style="margin-top: 32px;">Текст / Ink</h4>
+    <div class="sg-grid">
+      <div class="sg-token"><div class="sg-swatch" style="background:#111111"></div><div><b>--color-ink</b><br><span class="sg-meta">#111111</span></div></div>
+      <div class="sg-token"><div class="sg-swatch" style="background:rgba(17,17,17,0.56)"></div><div><b>--color-ink-56</b><br><span class="sg-meta">17/17/17 56%</span></div></div>
+    </div>
+
+    <h4 style="margin-top: 32px;">Серая шкала</h4>
+    <div class="sg-grid">
+      <div class="sg-token"><div class="sg-swatch" style="background:#2B2A29"></div><div><b>grey-900</b><br><span class="sg-meta">#2B2A29</span></div></div>
+      <div class="sg-token"><div class="sg-swatch" style="background:#5B5B5B"></div><div><b>grey-700</b><br><span class="sg-meta">#5B5B5B</span></div></div>
+      <div class="sg-token"><div class="sg-swatch" style="background:#838383"></div><div><b>grey-500</b><br><span class="sg-meta">#838383</span></div></div>
+      <div class="sg-token"><div class="sg-swatch" style="background:#ABABAB"></div><div><b>grey-400</b><br><span class="sg-meta">#ABABAB</span></div></div>
+      <div class="sg-token"><div class="sg-swatch" style="background:#C5C6C6"></div><div><b>grey-200</b><br><span class="sg-meta">#C5C6C6</span></div></div>
+    </div>
+
+    <h4 style="margin-top: 32px;">Семантические</h4>
+    <div class="sg-grid">
+      <div class="sg-token"><div class="sg-swatch" style="background:#00C974"></div><div><b>--color-success</b><br><span class="sg-meta">#00C974</span></div></div>
+      <div class="sg-token"><div class="sg-swatch" style="background:#FF2D31"></div><div><b>--color-error</b><br><span class="sg-meta">#FF2D31</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TYPOGRAPHY ============ -->
+<section class="sg-section">
+  <div class="container">
+    <h2>Типографика</h2>
+    <p class="sg-desc">Manrope основной, Sacramento — для каллиграфической подписи «Белецкого». Размеры из UI Kit.</p>
+    <h1>Heading 1 — 56px</h1>
+    <h2>Heading 2 — 36px</h2>
+    <h3>Heading 3 — 24px</h3>
+    <h4>Heading 4 — 18px</h4>
+    <p style="font-size: var(--fs-16);">Body 16/24 — Manrope Regular. Запатентованный метод Российского ученого, объясняющий, как звук формирует мышление.</p>
+    <p style="font-size: var(--fs-14); color: var(--color-ink-56);">Caption 14 — для подписей и legal-текста.</p>
+    <p class="script" style="font-size: 36px;">Белецкого</p>
+  </div>
+</section>
+
+<!-- ============ BUTTONS ============ -->
+<section class="sg-section">
+  <div class="container">
+    <h2>Кнопки</h2>
+    <p class="sg-desc">Pill-радиус 36px (Primary CTA), padding 12×38 из Figma 74:629.</p>
+
+    <h4>Варианты</h4>
+    <div class="sg-row">
+      <button class="btn btn--primary">Primary</button>
+      <button class="btn btn--secondary">Secondary</button>
+      <button class="btn btn--ghost">Ghost</button>
+      <button class="btn btn--dark">Dark</button>
+      <button class="btn btn--danger">Danger</button>
+      <button class="btn btn--link">Link</button>
+    </div>
+
+    <h4>Размеры</h4>
+    <div class="sg-row">
+      <button class="btn btn--primary btn--sm">Small</button>
+      <button class="btn btn--primary">Default</button>
+      <button class="btn btn--primary btn--lg">Large</button>
+    </div>
+
+    <h4>Состояния</h4>
+    <div class="sg-row">
+      <button class="btn btn--primary">Normal</button>
+      <button class="btn btn--primary" disabled>Disabled</button>
+    </div>
+
+    <h4>С иконкой</h4>
+    <div class="sg-row">
+      <button class="btn btn--primary">
+        Перейти к курсам
+        <img src="{% static 'img/icons/arrow-right.svg' %}" alt="" class="btn__icon">
+      </button>
+      <button class="btn-icon" aria-label="Закрыть">
+        <img src="{% static 'img/icons/close.svg' %}" alt="">
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FORMS ============ -->
+<section class="sg-section">
+  <div class="container">
+    <h2>Формы</h2>
+    <p class="sg-desc">Input default 12px radius, pill — для login (100px), underline — для модалок.</p>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; max-width: 720px;">
+      <div class="field">
+        <label class="label">Имя</label>
+        <input class="input" type="text" placeholder="Александр">
+      </div>
+      <div class="field">
+        <label class="label label--required">Email</label>
+        <input class="input" type="email" placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label class="label">Пароль (pill)</label>
+        <input class="input input--pill" type="password" placeholder="••••••••">
+      </div>
+      <div class="field">
+        <label class="label">Город</label>
+        <select class="select">
+          <option>Москва</option>
+          <option>Санкт-Петербург</option>
+        </select>
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label class="label">Underline-инпут</label>
+        <input class="input input--underline" type="text" placeholder="Имя автора">
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label class="label">Сообщение</label>
+        <textarea class="textarea" placeholder="Ваш комментарий..."></textarea>
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label class="label">Ошибка</label>
+        <input class="input is-error" type="text" value="неверный формат">
+        <span class="error-text">Введите корректный e-mail</span>
+      </div>
+    </div>
+
+    <h4 style="margin-top: 32px;">Checkbox / Radio</h4>
+    <div class="sg-row" style="gap: 32px;">
+      <label class="checkbox">
+        <input type="checkbox" checked>
+        <span class="checkbox__box"></span>
+        Согласен с условиями
+      </label>
+      <label class="checkbox">
+        <input type="checkbox">
+        <span class="checkbox__box"></span>
+        Получать рассылку
+      </label>
+      <label class="radio">
+        <input type="radio" name="r" checked>
+        <span class="radio__circle"></span>
+        Оплата картой
+      </label>
+      <label class="radio">
+        <input type="radio" name="r">
+        <span class="radio__circle"></span>
+        Оплата кругами
+      </label>
+    </div>
+
+    <h4 style="margin-top: 32px;">Upload-зона</h4>
+    <div class="upload" style="max-width: 480px;">
+      <img src="{% static 'img/icons/download.svg' %}" alt="" class="upload__icon">
+      <div>Перетащите файл сюда или <b>выберите</b></div>
+      <small>PDF, MP3, MP4 до 50 МБ</small>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CARDS ============ -->
+<section class="sg-section">
+  <div class="container">
+    <h2>Карточки</h2>
+
+    <h4>Курс</h4>
+    <div class="sg-grid sg-grid--lg">
+      <article class="course-card">
+        <div class="course-card__cover" style="background-image: url('{% static 'img/illustrations/course-card-illustration.svg' %}'); background-size: cover;">
+          <span class="course-card__badge">Хит</span>
+        </div>
+        <div class="course-card__body">
+          <h3 class="course-card__title">Основы музыкального мышления</h3>
+          <div class="course-card__meta">
+            <span class="course-card__meta-item">12 уроков</span>
+            <span class="course-card__meta-item">~6 ч</span>
+          </div>
+          <div class="course-card__progress">
+            <div class="course-card__progress-bar"><span style="width: 35%"></span></div>
+            <div class="course-card__progress-label"><span>35% пройдено</span><span>4 / 12</span></div>
+          </div>
+          <div class="course-card__footer">
+            <span class="course-card__price">12 900 ₽</span>
+            <button class="btn btn--primary btn--sm">Продолжить</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="course-card">
+        <div class="course-card__cover"></div>
+        <div class="course-card__body">
+          <h3 class="course-card__title">Прокачка слуха за 14 дней</h3>
+          <div class="course-card__meta"><span>8 уроков</span></div>
+          <div class="course-card__footer">
+            <span class="course-card__price">5 900 ₽</span>
+            <button class="btn btn--secondary btn--sm">Купить</button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <h4 style="margin-top: 32px;">Уроки</h4>
+    <div style="display: flex; flex-direction: column; gap: 12px; max-width: 720px;">
+      <div class="lesson-item is-done">
+        <span class="lesson-item__index">1</span>
+        <div class="lesson-item__main">
+          <h4 class="lesson-item__title">Что такое матрица музыки</h4>
+          <div class="lesson-item__meta">12 минут · Пройден</div>
+        </div>
+      </div>
+      <div class="lesson-item is-active">
+        <span class="lesson-item__index">2</span>
+        <div class="lesson-item__main">
+          <h4 class="lesson-item__title">Восемь слогов круга</h4>
+          <div class="lesson-item__meta">25 минут · Активный</div>
+        </div>
+      </div>
+      <div class="lesson-item">
+        <span class="lesson-item__index">3</span>
+        <div class="lesson-item__main">
+          <h4 class="lesson-item__title">Дополнительные кольца</h4>
+          <div class="lesson-item__meta">18 минут</div>
+        </div>
+      </div>
+    </div>
+
+    <h4 style="margin-top: 32px;">Награды / Stat</h4>
+    <div class="sg-grid">
+      <div class="reward-card">
+        <div class="reward-card__icon">
+          <img src="{% static 'img/icons/check.svg' %}" alt="" style="width: 24px; height: 24px;">
+        </div>
+        <h4 class="reward-card__title">Бесплатный урок</h4>
+        <span class="reward-card__cost">100 ⌬</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__label">Кругов на балансе</span>
+        <span class="stat-card__value stat-card__value--gold">1 240</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__label">До следующего уровня</span>
+        <span class="stat-card__value">360</span>
+      </div>
+    </div>
+
+    <h4 style="margin-top: 32px;">Info card (FAQ)</h4>
+    <div class="info-card" style="max-width: 720px;">
+      <h3 class="info-card__title">Что входит в курс?</h3>
+      <p class="info-card__text">Восемь модулей, домашний круг ММБ, доступ к разбору авторских матриц и комьюнити учеников.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MESSAGES ============ -->
+<section class="sg-section">
+  <div class="container">
+    <h2>Тосты / messages</h2>
+    <ul class="messages" style="max-width: 480px;">
+      <li class="success">Урок отмечен пройденным. +20 кругов</li>
+      <li class="warning">Подтвердите e-mail, чтобы получить скидку</li>
+      <li class="error">Платёж не прошёл — попробуйте другую карту</li>
+      <li class="info">У вас 3 новых комментария</li>
+    </ul>
+
+    <div style="position: relative; height: 180px; margin-top: 24px; background: var(--color-grey-200); border-radius: 12px; overflow: hidden;">
+      <div class="toast-container" style="position: absolute; bottom: 16px; right: 16px;">
+        <div class="toast toast--success"><span class="toast__message">Профиль сохранён</span></div>
+        <div class="toast"><span class="toast__message">Загружаю урок…</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODAL ============ -->
+<section class="sg-section">
+  <div class="container">
+    <h2>Модалка</h2>
+    <p class="sg-desc">Демонстрация в inline-виде (overlay визуально без затемнения).</p>
+    <div class="modal" style="margin: 0 auto;">
+      <div class="modal__header">
+        <h3 class="modal__title">Добавление урока</h3>
+        <button class="modal__close" aria-label="Закрыть">
+          <img src="{% static 'img/icons/close.svg' %}" alt="">
+        </button>
+      </div>
+      <div class="modal__body">
+        <div class="field">
+          <label class="label">Название</label>
+          <input class="input input--underline" placeholder="Введите название урока">
+        </div>
+        <div class="field">
+          <label class="label">Длительность, мин</label>
+          <input class="input input--underline" type="number" placeholder="25">
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--ghost">Отмена</button>
+        <button class="btn btn--primary">Сохранить</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MMB CIRCLE ============ -->
+<section class="sg-section">
+  <div class="container">
+    <h2>Круг ММБ — интерактив</h2>
+    <p class="sg-desc">SVG генерируется JS-классом <code>MMBCircle</code>. Цвета приведены к токенам Figma (grey-900 / grey-800 / off-white центр, gold accent). Клик по сектору — подсветка золотом, при наличии sounds — звук.</p>
+    <div style="display: flex; gap: 32px; flex-wrap: wrap;">
+      <div id="sg-circle-8" style="width: 420px; max-width: 100%;"></div>
+      <div id="sg-circle-12" style="width: 420px; max-width: 100%;"></div>
+    </div>
+    <p class="sg-desc" style="margin-top: 16px;">Слева — 8 секторов (по умолчанию). Справа — 12 секторов и одно дополнительное кольцо внутрь.</p>
+  </div>
+</section>
+
+<!-- ============ COIN (Золотой круг ММБ) ============ -->
+<section class="sg-section">
+  <div class="container">
+    <h2>Монета «Золотой круг ММБ»</h2>
+    <p class="sg-desc">Один SVG — четыре размера. Используется в шапке, бонусной программе, доске почёта.</p>
+    <div class="sg-row" style="gap: 32px; align-items: flex-end;">
+      <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+        <span class="coin-icon coin-icon--sm"></span>
+        <small style="color: var(--color-ink-56);">sm 20px</small>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+        <span class="coin-icon coin-icon--md"></span>
+        <small style="color: var(--color-ink-56);">md 28px (default)</small>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+        <span class="coin-icon coin-icon--lg"></span>
+        <small style="color: var(--color-ink-56);">lg 48px</small>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+        <span class="coin-icon coin-icon--xl"></span>
+        <small style="color: var(--color-ink-56);">xl 80px</small>
+      </div>
+    </div>
+    <p style="margin-top: 24px;">
+      В строке: <span class="coin"><span class="coin-icon"></span> 1 240</span>
+      &nbsp;·&nbsp;
+      Цена: <span class="coin">500 <span class="coin-icon coin-icon--sm"></span></span>
+    </p>
+  </div>
+</section>
+
+<!-- ============ ICONS ============ -->
+<section class="sg-section">
+  <div class="container">
+    <h2>Иконки</h2>
+    <p class="sg-desc">Выгружены из Figma UI Kit. Размеры — нативные.</p>
+    <div class="sg-row" style="gap: 32px;">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+        <img src="{% static 'img/icons/arrow-down.svg' %}" alt="" style="width: 28px; height: 28px;">
+        <small style="color: var(--color-ink-56);">arrow-down</small>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+        <img src="{% static 'img/icons/arrow-right.svg' %}" alt="" style="width: 28px; height: 28px;">
+        <small style="color: var(--color-ink-56);">arrow-right</small>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+        <img src="{% static 'img/icons/check.svg' %}" alt="" style="width: 28px; height: 28px;">
+        <small style="color: var(--color-ink-56);">check</small>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+        <img src="{% static 'img/icons/close.svg' %}" alt="" style="width: 28px; height: 28px;">
+        <small style="color: var(--color-ink-56);">close</small>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+        <img src="{% static 'img/icons/download.svg' %}" alt="" style="width: 28px; height: 28px;">
+        <small style="color: var(--color-ink-56);">download</small>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+        <img src="{% static 'img/icons/plus.svg' %}" alt="" style="width: 28px; height: 28px;">
+        <small style="color: var(--color-ink-56);">plus</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    new MMBCircle("#sg-circle-8", { size: 420 });
+    new MMBCircle("#sg-circle-12", {
+      syllables: ["ТУ","РЭ","МО","МИ","ФА","ЗУ","СО","ЛО","ЛЯ","ЦУ","СИ","ДО"],
+      innerRings: 1,
+      size: 420,
+      fontSize: 28
+    });
+  });
+</script>
+{% endblock %}

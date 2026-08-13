@@ -1,0 +1,61 @@
+{% extends "panel/_base.html" %}
+{% load panel_tags %}
+{% block head_title %}{{ page_title }}{% endblock %}
+{% block panel_title %}{{ page_title }}{% endblock %}
+
+{% block panel_content %}
+
+<form method="post" enctype="multipart/form-data" class="panel-form" novalidate>
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+  <div class="panel-form__errors">
+    {% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="panel-form__grid">
+    {% for field in form %}
+    {% with wtype=field|fieldwidget %}
+    <div class="field panel-form__field{% if field.errors %} has-error{% endif %}{% if wtype == 'CheckboxInput' %} field--checkbox{% endif %}{% if wtype == 'Textarea' %} field--wide{% endif %}">
+      {% if wtype == 'CheckboxInput' %}
+        <label class="checkbox">
+          {{ field }}
+          <span class="checkbox__box"></span>
+          {{ field.label }}
+        </label>
+      {% elif wtype == 'ClearableFileInput' or wtype == 'FileInput' %}
+        <label class="label{% if field.field.required %} label--required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {% include "panel/_file_field.html" with field=field %}
+      {% else %}
+        <label class="label{% if field.field.required %} label--required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+      {% endif %}
+      {% if field.help_text %}<small class="help">{{ field.help_text|safe }}</small>{% endif %}
+      {% for err in field.errors %}<span class="error-text">{{ err }}</span>{% endfor %}
+    </div>
+    {% endwith %}
+    {% endfor %}
+  </div>
+
+  <div class="panel-form__actions">
+    <div class="panel-form__actions-left">
+      {% if object and delete_url %}
+        <button type="button"
+                class="btn btn--danger"
+                data-delete-url="{{ delete_url }}"
+                data-delete-confirm="{{ delete_confirm|default:'Удалить безвозвратно?' }}">
+          Удалить
+        </button>
+      {% endif %}
+    </div>
+    <div class="panel-form__actions-right">
+      {% if back_url %}
+        <a href="{{ back_url }}" class="btn btn--ghost">Отмена</a>
+      {% endif %}
+      <button type="submit" class="btn btn--primary">Сохранить</button>
+    </div>
+  </div>
+</form>
+
+{% endblock %}

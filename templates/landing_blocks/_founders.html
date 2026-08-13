@@ -1,0 +1,43 @@
+<section class="section section--founders{% if b.dark_theme %} section-dark{% endif %}"{% if b.anchor %} id="{{ b.anchor|default:'founders' }}"{% endif %}>
+  <div class="container">
+    <h2 class="section-title section-title--left">{{ b.title|default:"Основатели" }}</h2>
+    {% if b.subtitle %}<p class="lp-block-subtitle">{{ b.subtitle }}</p>{% endif %}
+    <div class="founders-grid">
+      {% with items=b.items.all %}
+        {% if items %}
+          {% for it in items %}
+            <div class="founder-card">
+              <div class="founder-card__photo">
+                {% if it.image %}
+                  <img src="{{ it.image.url }}" alt="{{ it.title }}">
+                {% else %}
+                  <div class="founder-card__avatar">{{ it.title|slice:":1"|upper }}</div>
+                {% endif %}
+              </div>
+              <b class="founder-card__name">{{ it.title }}</b>
+              {% if it.subtitle %}<span class="founder-card__role">{{ it.subtitle }}</span>{% endif %}
+              {% if it.text %}<p class="founder-card__text">{{ it.text|linebreaksbr }}</p>{% endif %}
+            </div>
+          {% endfor %}
+        {% else %}
+          {% for f in founders %}
+            <div class="founder-card">
+              <div class="founder-card__photo">
+                {% if f.photo %}
+                  <img src="{{ f.photo.url }}" alt="{{ f.name }}">
+                {% else %}
+                  <div class="founder-card__avatar">{{ f.name|slice:":1"|upper }}</div>
+                {% endif %}
+              </div>
+              <b class="founder-card__name">{{ f.name }}</b>
+              {% if f.role %}<span class="founder-card__role">{{ f.role }}</span>{% endif %}
+              {% if f.bio %}<p class="founder-card__text">{{ f.bio }}</p>{% endif %}
+            </div>
+          {% empty %}
+            <p class="lp-block-empty" style="grid-column: 1 / -1;">Пока нет основателей. Добавь их в этот блок через «Элементы».</p>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+  </div>
+</section>

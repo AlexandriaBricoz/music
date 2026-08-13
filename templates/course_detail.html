@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1 style="margin-bottom:16px;">{{ course.product.title }}</h1>
+    <p style="color:var(--grey-4); max-width:880px;">{{ course.product.short_description }}</p>
+    {% if course.product.description %}
+      <p style="color:var(--grey-4); max-width:880px;">{{ course.product.description|linebreaksbr }}</p>
+    {% endif %}
+
+    <div class="course-detail-grid">
+      <div class="course-detail-card">
+        <h2 style="margin:0 0 16px;">Курс «{{ course.product.title }}»</h2>
+        <div class="course-meta">
+          <span><span class="meta-circle">▶</span> {{ course.lessons_count }} уроков</span>
+          <span><span class="meta-circle">⏱</span> 63 ч. 45 мин.</span>
+        </div>
+
+        <div class="progress" style="margin-top:24px;"><i style="width:{{ percent }}%;"></i></div>
+        <div class="progress-text"><span></span><span class="pct">{{ percent }}%</span></div>
+
+        <div class="chapters" style="margin-top:24px;">
+          {% for ch in chapters %}
+            <details class="ch" {% if forloop.first %}open{% endif %}>
+              <summary>
+                <div>
+                  <div style="color:var(--grey-4); font-size:13px;">Глава {{ ch.order }}</div>
+                  <div style="font-weight:600; font-size:18px;">{{ ch.title }}</div>
+                  <div class="course-meta" style="margin-top:8px;">
+                    <span><span class="meta-circle">▶</span> {{ ch.lessons.count }} урока</span>
+                    <span><span class="meta-circle">⏱</span> 13 ч. 12 мин.</span>
+                  </div>
+                </div>
+                <span style="color:var(--gold); font-size:20px;">∨</span>
+              </summary>
+              <div class="lessons-list" style="margin-top:16px;">
+                {% for l in ch.lessons.all %}
+                  <a href="{% url 'lesson_detail' l.id %}" class="lesson-row {% if l.id in done_ids %}done{% endif %}">
+                    <span class="bullet"></span>
+                    <span class="lesson-no">{{ forloop.counter|stringformat:"02d" }}</span>
+                    <span class="lesson-name">{{ l.title }}</span>
+                    <span class="lesson-time">{{ l.duration_label }}</span>
+                  </a>
+                {% endfor %}
+              </div>
+            </details>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="materials-box">
+        <div style="color:var(--grey-4); font-size:13px;">Материалы к уроку</div>
+        {% with first_lesson=chapters.0.lessons.first %}
+          {% if first_lesson and first_lesson.materials_zip %}
+            <a class="btn btn-outline btn-block downloadable" href="{{ first_lesson.materials_zip.url }}" download style="margin-top:12px;">⤓ Скачать материалы</a>
+            <div style="text-align:right; color:var(--grey-4); font-size:13px; margin-top:8px;">{{ first_lesson.materials_size_gb }} ГБ</div>
+          {% else %}
+            <button class="btn btn-outline btn-block" disabled style="margin-top:12px; opacity:.5;">Готовятся</button>
+          {% endif %}
+        {% endwith %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

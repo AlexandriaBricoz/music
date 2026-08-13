@@ -1,0 +1,27 @@
+<section class="section section--faq{% if b.dark_theme %} section-dark{% endif %}"{% if b.anchor %} id="{{ b.anchor }}"{% endif %}>
+  <div class="container">
+    <h2 class="section-title">{{ b.title|default:"Часто задаваемые вопросы" }}</h2>
+    {% if b.subtitle %}<p class="lp-block-subtitle lp-block-subtitle--center">{{ b.subtitle }}</p>{% endif %}
+    <div class="faq">
+      {% with items=b.items.all %}
+        {% if items %}
+          {% for it in items %}
+            <details class="faq-item">
+              <summary>{{ it.title }}</summary>
+              <div class="answer">{{ it.text|linebreaksbr }}</div>
+            </details>
+          {% endfor %}
+        {% else %}
+          {% for f in faqs %}
+            <details class="faq-item">
+              <summary>{{ f.question }}</summary>
+              <div class="answer">{{ f.answer|linebreaksbr }}</div>
+            </details>
+          {% empty %}
+            <p class="lp-block-empty">Вопросов ещё нет. Добавь их в этот блок через «Элементы» (заголовок = вопрос, описание = ответ).</p>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+  </div>
+</section>

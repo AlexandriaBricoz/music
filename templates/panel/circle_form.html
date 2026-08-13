@@ -1,0 +1,223 @@
+{% extends "panel/_base.html" %}
+{% load static panel_tags %}
+{% block head_title %}{{ page_title }}{% endblock %}
+{% block panel_title %}{{ page_title }}{% endblock %}
+
+{% block panel_content %}
+
+<a href="{% url 'panel_circles' %}" class="panel-back">← Все задания-круги</a>
+
+<form method="post" enctype="multipart/form-data" class="panel-form" novalidate>
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+  <div class="panel-form__errors">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+  {% endif %}
+
+  <div class="panel-form__grid">
+    {% for field in form %}
+    {% with wtype=field|fieldwidget %}
+    <div class="field panel-form__field{% if field.errors %} has-error{% endif %}{% if wtype == 'CheckboxInput' %} field--checkbox{% endif %}{% if wtype == 'Textarea' or wtype == 'LessonTreeWidget' %} field--wide{% endif %}">
+      {% if wtype == 'CheckboxInput' %}
+        <label class="checkbox">{{ field }}<span class="checkbox__box"></span>{{ field.label }}</label>
+      {% elif wtype == 'ClearableFileInput' or wtype == 'FileInput' %}
+        <label class="label{% if field.field.required %} label--required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {% include "panel/_file_field.html" with field=field %}
+      {% else %}
+        <label class="label{% if field.field.required %} label--required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+      {% endif %}
+      {% if field.help_text %}<small class="help">{{ field.help_text|safe }}</small>{% endif %}
+      {% for err in field.errors %}<span class="error-text">{{ err }}</span>{% endfor %}
+    </div>
+    {% endwith %}
+    {% endfor %}
+  </div>
+
+  <div class="panel-form__actions">
+    <div class="panel-form__actions-left">
+      {% if object %}
+        <button type="button" class="btn btn--danger"
+                data-delete-url="{{ delete_url }}"
+                data-delete-confirm="Удалить задание-круг безвозвратно?">Удалить</button>
+      {% endif %}
+    </div>
+    <div class="panel-form__actions-right">
+      <a href="{{ back_url }}" class="btn btn--ghost">Отмена</a>
+      <button type="submit" class="btn btn--primary">Сохранить</button>
+    </div>
+  </div>
+</form>
+
+{% if task %}
+<div class="panel-detail" style="margin-top: 24px;">
+  <div class="panel-detail__group-title">
+    <span>Превью круга — попробуйте кликнуть</span>
+  </div>
+  <div id="circlePreview" style="width: 420px; max-width: 100%; margin: 0 auto;"></div>
+  <p style="text-align: center; color: var(--color-ink-56); margin-top: 12px; font-size: var(--fs-12);">
+    Превью обновляется после сохранения формы. Звуки кольца — это файлы, загруженные в каждом кольце ниже.
+  </p>
+</div>
+
+<div class="panel-detail" style="margin-top: 24px;">
+  <div class="panel-detail__group-title">
+    <span>Дополнительные кольца</span>
+    <span style="display: inline-flex; gap: 6px;">
+      <a href="{% url 'panel_ring_new' task.id %}?position=inner" class="btn btn--ghost btn--sm">+ Кольцо внутрь</a>
+      <a href="{% url 'panel_ring_new' task.id %}?position=outer" class="btn btn--primary btn--sm">+ Кольцо наружу</a>
+    </span>
+  </div>
+  <ul class="panel-detail__list">
+    {% for r in task.rings.all %}
+    <li class="panel-detail__row">
+      <div>
+        <div style="font-weight: 500; display: flex; align-items: center; gap: 10px;">
+          <span style="display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: {{ r.color }}; border: 1px solid var(--color-grey-300); opacity: {{ r.opacity }}%;"></span>
+          {{ r.title|default:r.get_position_display }} · #{{ r.distance }}
+          {% if not r.is_active %}<span style="color: var(--color-ink-56); font-weight: 400; font-size: var(--fs-12);">· скрыто</span>{% endif %}
+        </div>
+        <div class="panel-detail__meta">
+          {{ r.get_position_display }} · слоги: {{ r.syllables_text|truncatechars:50 }} · звуков: {{ r.sounds.count }}
+        </div>
+      </div>
+      <span class="panel-detail__actions">
+        <a href="{% url 'panel_ring_edit' r.id %}" class="btn btn--ghost btn--sm">Открыть</a>
+        <button type="button" class="btn btn--ghost btn--sm" style="color: var(--color-error);"
+                data-delete-url="{% url 'panel_delete' 'ring' r.id %}"
+                data-delete-confirm="Удалить кольцо «{{ r }}»?">Удалить</button>
+      </span>
+    </li>
+    {% empty %}
+    <li style="color: var(--color-ink-56); padding: 12px 16px;">Пока нет доп. колец. Добавьте «+ Кольцо внутрь» или «+ Кольцо наружу».</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<div class="panel-detail" style="margin-top: 24px;">
+  <div class="panel-detail__group-title">
+    <span>Настройки слогов основного круга</span>
+  </div>
+  <p style="color: var(--color-ink-56); margin: 0 0 16px; font-size: var(--fs-14);">
+    Для каждого слога можно задать индивидуальный цвет клетки, свой mp3/wav
+    и затухание (в долях темпа {{ task.tempo_bpm }} BPM).
+    Порядок слогов задаётся полем «Слоги (через запятую)» выше.
+  </p>
+  <ul class="panel-detail__list">
+    {% for c in main_cells %}
+    <li class="panel-detail__row">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="display:inline-block; width:14px; height:14px; border-radius:3px;
+                     background:{% if c.sound.color %}{{ c.sound.color }}{% else %}#5B5B5B{% endif %};
+                     border:1px solid var(--color-grey-300);"></span>
+        <div>
+          <div style="font-weight: 500;">«{{ c.syllable }}»</div>
+          <div class="panel-detail__meta">
+            {% if c.sound %}
+              {% if c.sound.color %}цвет: <code>{{ c.sound.color }}</code>{% else %}цвет: стандартный{% endif %}
+              · звук: {% if c.sound.audio %}{{ c.sound.audio.name|cut:"circles/audio/" }}{% else %}нет{% endif %}
+              {% if c.sound.fade_beats %}· затухание: {{ c.sound.fade_beats|floatformat:"-2" }} долей{% endif %}
+              {% if not c.sound.enabled %} · <span style="color:var(--color-error);">выключен</span>{% endif %}
+            {% else %}
+              настройки не заданы (стандартный цвет, без звука)
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <span class="panel-detail__actions">
+        {% if c.sound %}
+          <a href="{% url 'panel_syllable_edit' c.sound.id %}" class="btn btn--ghost btn--sm">Открыть</a>
+          <button type="button" class="btn btn--ghost btn--sm" style="color: var(--color-error);"
+                  data-delete-url="{% url 'panel_delete' 'syllable' c.sound.id %}"
+                  data-delete-confirm="Удалить настройку слога «{{ c.syllable }}»?">Сбросить</button>
+        {% else %}
+          <a href="{% url 'panel_syllable_new' task.id %}?syllable={{ c.syllable }}"
+             class="btn btn--primary btn--sm">Настроить</a>
+        {% endif %}
+      </span>
+    </li>
+    {% empty %}
+    <li style="color: var(--color-ink-56); padding: 12px 16px;">У круга нет слогов. Заполните поле «Слоги (через запятую)» выше.</li>
+    {% endfor %}
+  </ul>
+
+  {% if orphan_syllables %}
+  <p style="margin: 16px 0 8px; color: var(--color-ink-56); font-size: var(--fs-12);">
+    Настройки для слогов, которых уже нет в круге:
+  </p>
+  <ul class="panel-detail__list">
+    {% for s in orphan_syllables %}
+    <li class="panel-detail__row">
+      <div><strong>«{{ s.syllable }}»</strong> <span class="panel-detail__meta">не входит в круг</span></div>
+      <span class="panel-detail__actions">
+        <a href="{% url 'panel_syllable_edit' s.id %}" class="btn btn--ghost btn--sm">Открыть</a>
+        <button type="button" class="btn btn--ghost btn--sm" style="color: var(--color-error);"
+                data-delete-url="{% url 'panel_delete' 'syllable' s.id %}"
+                data-delete-confirm="Удалить настройку слога «{{ s.syllable }}»?">Удалить</button>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+{% if task %}
+<script src="{% static 'js/mmb-circle.js' %}?v=7"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const STATIC_BASE = "{% static 'audio/syllables/' %}";
+    const GLOBAL_SYL = ["ТУ","РЭ","МО","МИ","ФА","ЗУ","СО","ЛО","ЛЯ","ЦУ","СИ","ДО"];
+
+    const SYL = [{% for s in task.syllables %}"{{ s }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+    const dbSounds = { {% for s in task.sounds.all %}"{{ s.syllable }}": {% if s.audio %}"{{ s.audio.url }}"{% else %}null{% endif %}{% if not forloop.last %},{% endif %}{% endfor %} };
+    const mainCellColors = { {% for s in task.sounds.all %}{% if s.color %}"{{ s.syllable }}": "{{ s.color }}"{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} };
+    const mainFadeBeats  = { {% for s in task.sounds.all %}{% if s.fade_beats %}"{{ s.syllable }}": {{ s.fade_beats }}{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} };
+    const sounds = {};
+    SYL.forEach((s) => {
+      if (dbSounds[s]) {
+        sounds[s] = dbSounds[s];
+      } else {
+        const idx = GLOBAL_SYL.indexOf(s);
+        if (idx >= 0) sounds[s] = STATIC_BASE + String(idx).padStart(2,"0") + "_" + s + ".wav";
+      }
+    });
+    const customRings = [
+      {% for r in task.rings.all %}{% if r.is_active %}
+      {
+        position: "{{ r.position }}",
+        distance: {{ r.distance }},
+        syllables: [{% for s in r.syllables %}"{{ s }}"{% if not forloop.last %},{% endif %}{% endfor %}],
+        color: "{{ r.color }}",
+        opacity: {{ r.opacity }} / 100,
+        showTicks: {{ r.show_ticks|yesno:"true,false" }},
+        sounds: { {% for s in r.sounds.all %}"{{ s.syllable }}": {% if s.audio %}"{{ s.audio.url }}"{% else %}null{% endif %}{% if not forloop.last %},{% endif %}{% endfor %} },
+        cellColors: { {% for s in r.sounds.all %}{% if s.color %}"{{ s.syllable }}": "{{ s.color }}"{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} },
+        fadeBeats: { {% for s in r.sounds.all %}{% if s.fade_beats %}"{{ s.syllable }}": {{ s.fade_beats }}{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} }
+      }{% if not forloop.last %},{% endif %}
+      {% endif %}{% endfor %}
+    ];
+    const hasRings = customRings.length > 0;
+
+    new MMBCircle("#circlePreview", {
+      syllables: SYL,
+      showMainLabels: {{ task.show_main_syllables|yesno:"true,false" }},
+      sounds: sounds,
+      customRings: customRings,
+      soundsOn: {{ task.play_sounds|yesno:"true,false" }},
+      accent: "{{ task.accent_color }}",
+      fontSize: 22,
+      size: 420,
+      tempoBpm: {{ task.tempo_bpm }},
+      mainCellColors: mainCellColors,
+      mainFadeBeats: mainFadeBeats,
+      {% if task.center_image %}centerImage: "{{ task.center_image.url }}",{% endif %}
+      useFigmaBackground: true,
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}

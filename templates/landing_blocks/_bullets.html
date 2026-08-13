@@ -1,0 +1,58 @@
+<section class="section{% if b.dark_theme %} section-dark{% endif %}"{% if b.anchor %} id="{{ b.anchor }}"{% endif %}>
+  <div class="container">
+    {% if b.title %}<h2 class="section-title">{{ b.title }}</h2>{% endif %}
+    {% if b.subtitle %}<p class="lp-text__subtitle">{{ b.subtitle }}</p>{% endif %}
+    {% if b.body %}<div class="lp-text__body" style="margin: 8px auto 20px; max-width: 780px;">{{ b.body|linebreaks }}</div>{% endif %}
+    {% if b.image %}
+      <div class="lp-image" style="margin-bottom: 20px;">
+        <img src="{{ b.image.url }}" alt="{{ b.title }}">
+      </div>
+    {% endif %}
+    {% if b.media_file %}
+      <div class="hero-video" style="margin-bottom: 20px;">
+        {% with b.media_file.url|lower as murl %}
+          {% if ".mp3" in murl or ".m4a" in murl or ".ogg" in murl or ".wav" in murl %}
+            <audio src="{{ b.media_file.url }}" controls controlsList="nodownload" style="width:100%"></audio>
+          {% else %}
+            <video src="{{ b.media_file.url }}" controls playsinline controlsList="nodownload"></video>
+          {% endif %}
+        {% endwith %}
+      </div>
+    {% elif b.media_url %}
+      <div class="hero-video" style="margin-bottom: 20px;">
+        <iframe src="{{ b.media_embed_url }}" allowfullscreen allow="encrypted-media; picture-in-picture; fullscreen"></iframe>
+      </div>
+    {% endif %}
+    <ul class="lp-bullets">
+      {% for item in b.items.all %}
+      <li class="lp-bullet">
+        <span class="lp-bullet__mark">{{ item.icon|default:"✓" }}</span>
+        {% if item.image %}<img src="{{ item.image.url }}" alt="" class="lp-bullet__img">{% endif %}
+        <span class="lp-bullet__body">
+          {% if item.link_url %}
+            <a class="lp-bullet__link" href="{{ item.link_url }}">
+              {% if item.title %}<strong>{{ item.title }}</strong>{% endif %}
+              {% if item.subtitle %}<span class="lp-bullet__subtitle">{% if item.title %} — {% endif %}{{ item.subtitle }}</span>{% endif %}
+            </a>
+          {% else %}
+            {% if item.title %}<strong>{{ item.title }}</strong>{% endif %}
+            {% if item.subtitle %}<span class="lp-bullet__subtitle">{% if item.title %} — {% endif %}{{ item.subtitle }}</span>{% endif %}
+          {% endif %}
+          {% if item.text %}<span class="lp-bullet__text">{% if item.title or item.subtitle %}<br>{% endif %}{{ item.text }}</span>{% endif %}
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% with url=b.resolved_button_url %}
+      {% if b.button_text or url %}
+      <div style="text-align:center; margin-top: 24px;">
+        {% if url %}
+          <a class="btn btn-gold" href="{{ url }}">{{ b.button_text|default:"Подробнее" }}</a>
+        {% elif b.button_text %}
+          <span class="btn btn-gold" style="opacity:.6; cursor:default;">{{ b.button_text }}</span>
+        {% endif %}
+      </div>
+      {% endif %}
+    {% endwith %}
+  </div>
+</section>

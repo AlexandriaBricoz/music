@@ -1,0 +1,28 @@
+<section class="section section-grey lp-pricing{% if b.dark_theme %} section-dark{% endif %}" id="{{ b.anchor|default:'pricing' }}">
+  <div class="container">
+    <h2 class="section-title">{{ b.title|default:"Цена курса" }}</h2>
+    {% if b.subtitle %}<p class="lp-block-subtitle lp-block-subtitle--center">{{ b.subtitle }}</p>{% endif %}
+    <div class="lp-pricing__card">
+      {% if product %}
+        <div class="lp-pricing__product">{{ product.title }}</div>
+        {% if product.short_description %}
+          <p class="lp-pricing__desc">{{ product.short_description }}</p>
+        {% endif %}
+        <div class="lp-pricing__price">{{ product.price_rub|floatformat:0 }} ₽</div>
+        {% if product.buyable_with_circles %}
+          <div class="lp-pricing__alt">или {{ product.price_circles }} кругов ММБ</div>
+        {% endif %}
+        {# button_url явно заполнен админом → его; иначе — checkout привязанного продукта. #}
+        <a href="{% if b.button_url %}{{ b.button_url }}{% else %}{% url 'checkout' product.slug %}{% endif %}" class="btn btn-gold lp-pricing__btn">{{ b.button_text|default:"Купить курс" }}</a>
+        {% if b.body %}<div class="lp-pricing__note">{{ b.body|linebreaks }}</div>{% endif %}
+      {% elif b.body %}
+        <div class="lp-text__body">{{ b.body|linebreaks }}</div>
+        {% if b.button_text and b.resolved_button_url %}
+          <a href="{{ b.resolved_button_url }}" class="btn btn-gold lp-pricing__btn">{{ b.button_text }}</a>
+        {% endif %}
+      {% else %}
+        <p class="lp-block-empty">Продукт не привязан к лендингу. Откройте настройки и укажите поле «Продвигаемый продукт».</p>
+      {% endif %}
+    </div>
+  </div>
+</section>

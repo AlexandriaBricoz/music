@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Оформление заказа — {{ product.title }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:720px;">
+    <h1>Оформление заказа</h1>
+
+    <div class="card" style="padding:32px; margin-top:24px;">
+      <div style="display:flex; align-items:center; gap:24px;">
+        {% if product.cover %}
+          <img src="{{ product.cover.url }}" style="width:160px; height:100px; object-fit:cover; border-radius:12px;" alt="">
+        {% else %}
+          <div style="width:160px; height:100px; background:var(--grey-2); border-radius:12px;"></div>
+        {% endif %}
+        <div style="flex:1;">
+          <h3>{{ product.title }}</h3>
+          <p style="color:var(--grey-4); font-size:14px; margin:4px 0 0;">{{ product.short_description }}</p>
+        </div>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--grey-2); margin:24px 0;">
+
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="color:var(--grey-4);">К оплате</span>
+        <span style="font-size:28px; font-weight:700;">{{ product.price_rub|floatformat:0 }} ₽</span>
+      </div>
+
+      {% if product.reward_circles %}
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+        <span style="color:var(--grey-4);">Вы получите бонус</span>
+        <span class="coin"><span class="coin-icon"></span>{{ product.reward_circles }} кругов ММБ</span>
+      </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'checkout_pay' product.slug %}" style="margin-top:24px;">
+        {% csrf_token %}
+
+        <label style="display:block; margin-top:16px; font-size:14px; color:var(--grey-4);">E-mail для чека</label>
+        <input class="line-input" type="email" name="buyer_email" required
+               value="{{ user.email }}" placeholder="you@example.com">
+
+        <label style="display:block; margin-top:12px; font-size:14px; color:var(--grey-4);">Телефон для чека</label>
+        <input class="line-input" type="tel" name="buyer_phone" required
+               value="{{ user.phone }}" placeholder="+7 999 123-45-67">
+        <p style="color:var(--grey-4); font-size:12px; margin:4px 0 0;">
+          На указанные контакты придёт фискальный чек (54-ФЗ).
+        </p>
+
+        <label style="display:flex; gap:10px; align-items:flex-start; margin-top:16px; font-size:14px; line-height:1.4;">
+          <input type="checkbox" name="agree_offer" value="1" required style="margin-top:3px;">
+          <span>Я принимаю условия
+            <a href="{% url 'offer' %}" target="_blank" rel="noopener">Публичной оферты</a>
+            и даю согласие на обработку персональных данных в соответствии с
+            <a href="{% url 'privacy' %}" target="_blank" rel="noopener">Политикой</a>.
+          </span>
+        </label>
+
+        <button class="btn btn-gold btn-block" style="margin-top:20px;">Оплатить {{ product.price_rub|floatformat:0 }} ₽</button>
+      </form>
+      <p style="text-align:center; color:var(--grey-4); font-size:13px; margin-top:12px;">
+        Оплата картой или через СБП на защищённой странице T-Kassa.
+      </p>
+    </div>
+
+    <p style="margin-top:24px;">
+      <a href="{% url 'all_courses' %}">← Вернуться к каталогу</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

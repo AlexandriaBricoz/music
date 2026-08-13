@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Мои курсы — Матрицы Музыки Белецкого{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+
+    {% if last_progress %}
+    <h2 class="block-title">Продолжить просмотр</h2>
+    <a href="{% url 'lesson_detail' last_progress.lesson.id %}" class="continue-card">
+      <div class="thumb" style="{% if last_progress.lesson.chapter.course.product.cover %}background-image:url('{{ last_progress.lesson.chapter.course.product.cover.url }}');{% endif %}">
+        <span class="play-btn"></span>
+      </div>
+      <div class="continue-body">
+        <div class="continue-title">{{ last_progress.lesson.order|stringformat:"02d" }}. {{ last_progress.lesson.title }}</div>
+        <div class="continue-info">
+          <span class="continue-sub">{{ last_progress.lesson.chapter.course.product.title }}</span>
+          {% if lessons_left %}<span class="continue-left">Осталось {{ lessons_left }} урок{{ lessons_left|pluralize:",а,ов" }}</span>{% endif %}
+        </div>
+      </div>
+    </a>
+    {% endif %}
+
+    <h2 class="block-title">Мои курсы</h2>
+    <div class="course-grid">
+      {% for e in enrollments %}
+        {% if e.first_lesson %}
+          {% url 'lesson_detail' e.first_lesson.id as course_card_url %}
+        {% else %}
+          {% url 'course_detail' e.course.id as course_card_url %}
+        {% endif %}
+        <a href="{{ course_card_url }}" class="course-card">
+          {% if e.course.product.cover %}
+            <img src="{{ e.course.product.cover.url }}" alt="">
+          {% else %}
+            <div class="course-card__cover"></div>
+          {% endif %}
+          <div class="course-card__body">
+            <div class="course-card__title">{{ e.course.title }}</div>
+            <div class="course-card__sub">{{ e.course.lessons_count }} уроков</div>
+            <div class="progress"><i style="width:{{ e.progress_percent }}%;"></i></div>
+            <div class="progress-text">
+              <span></span>
+              <span class="pct">{{ e.progress_percent }}%</span>
+            </div>
+            <div class="course-card__cta">
+              <span class="btn-link-gold">Продолжить обучение  →</span>
+              <span class="coin">{{ e.course.product.reward_circles }} <span class="coin-icon"></span></span>
+            </div>
+          </div>
+        </a>
+      {% empty %}
+        <p style="grid-column: 1 / -1;">Курсов пока нет. Загляните в <a href="{% url 'shop' %}">магазин</a>.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

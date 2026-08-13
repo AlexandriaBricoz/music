@@ -1,0 +1,222 @@
+{% extends "panel/_base.html" %}
+{% load panel_tags %}
+{% block head_title %}{{ page_title }}{% endblock %}
+{% block panel_title %}{{ page_title }}{% endblock %}
+
+{% block panel_content %}
+
+<form method="post" enctype="multipart/form-data" class="panel-form" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="action" value="product">
+  {% if form.non_field_errors %}
+  <div class="panel-form__errors">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+  {% endif %}
+  <div class="panel-form__grid">
+    {% for field in form %}
+    {% with wtype=field|fieldwidget %}
+    <div class="field panel-form__field{% if field.errors %} has-error{% endif %}{% if wtype == 'CheckboxInput' %} field--checkbox{% endif %}{% if wtype == 'Textarea' %} field--wide{% endif %}">
+      {% if wtype == 'CheckboxInput' %}
+        <label class="checkbox">{{ field }}<span class="checkbox__box"></span>{{ field.label }}</label>
+      {% elif wtype == 'ClearableFileInput' or wtype == 'FileInput' %}
+        <label class="label{% if field.field.required %} label--required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {% include "panel/_file_field.html" with field=field %}
+      {% else %}
+        <label class="label{% if field.field.required %} label--required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+      {% endif %}
+      {% if field.help_text %}<small class="help">{{ field.help_text|safe }}</small>{% endif %}
+      {% for err in field.errors %}<span class="error-text">{{ err }}</span>{% endfor %}
+    </div>
+    {% endwith %}
+    {% endfor %}
+  </div>
+  <div class="panel-form__actions">
+    <div class="panel-form__actions-left">
+      {% if object and delete_url %}
+        <button type="button" class="btn btn--danger"
+                data-delete-url="{{ delete_url }}"
+                data-delete-confirm="Удалить продукт «{{ object.title }}»?">Удалить</button>
+      {% endif %}
+    </div>
+    <div class="panel-form__actions-right">
+      <a href="{{ back_url }}" class="btn btn--ghost">Отмена</a>
+      <button type="submit" class="btn btn--primary">Сохранить продукт</button>
+    </div>
+  </div>
+</form>
+
+{% if object %}
+<div class="panel-detail" style="margin-top: 24px;">
+  <div class="panel-detail__group-title">
+    <span>Курс</span>
+    {% if course %}
+      <span class="panel-detail__meta">{{ chapters|length }} глав · {{ course.lessons_count }} уроков</span>
+    {% else %}
+      <span class="panel-detail__meta">Заполните поля и сохраните — появится возможность добавить главы и уроки.</span>
+    {% endif %}
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="panel-form" novalidate style="margin-top: 16px;">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="course">
+    {% if course_form.non_field_errors %}
+    <div class="panel-form__errors">{% for e in course_form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+    {% endif %}
+    <div class="panel-form__grid">
+      {% for field in course_form %}
+      {% with wtype=field|fieldwidget %}
+      <div class="field panel-form__field{% if field.errors %} has-error{% endif %}{% if wtype == 'CheckboxInput' %} field--checkbox{% endif %}{% if wtype == 'Textarea' %} field--wide{% endif %}">
+        {% if wtype == 'CheckboxInput' %}
+          <label class="checkbox">{{ field }}<span class="checkbox__box"></span>{{ field.label }}</label>
+        {% elif wtype == 'ClearableFileInput' or wtype == 'FileInput' %}
+          <label class="label{% if field.field.required %} label--required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% include "panel/_file_field.html" with field=field %}
+        {% else %}
+          <label class="label{% if field.field.required %} label--required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+        {% endif %}
+        {% if field.help_text %}<small class="help">{{ field.help_text|safe }}</small>{% endif %}
+        {% for err in field.errors %}<span class="error-text">{{ err }}</span>{% endfor %}
+      </div>
+      {% endwith %}
+      {% endfor %}
+    </div>
+    <div class="panel-form__actions">
+      <div class="panel-form__actions-left"></div>
+      <div class="panel-form__actions-right">
+        <button type="submit" class="btn btn--primary">{% if course %}Сохранить курс{% else %}Создать курс{% endif %}</button>
+      </div>
+    </div>
+  </form>
+
+  {% if course %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin: 24px 0 16px;">
+      <h3 style="margin: 0; font-size: var(--fs-20);">Главы и уроки</h3>
+      <a href="{% url 'panel_chapter_new' course.id %}" class="btn btn--primary btn--sm">+ Добавить главу</a>
+    </div>
+
+    {% for chapter in chapters %}
+    <div class="panel-detail__group">
+      <div class="panel-detail__group-title">
+        <span>Глава {{ forloop.counter }}: {{ chapter.title }}</span>
+        <span class="panel-detail__actions">
+          <a href="{% url 'panel_lesson_new' chapter.id %}" class="btn btn--ghost btn--sm">+ Урок</a>
+          <a href="{% url 'panel_chapter_edit' chapter.id %}" class="btn btn--ghost btn--sm">Редактировать</a>
+          <button type="button" class="btn btn--ghost btn--sm" style="color: var(--color-error);"
+                  data-delete-url="{% url 'panel_delete' 'chapter' chapter.id %}"
+                  data-delete-confirm="Удалить главу «{{ chapter.title }}» со всеми уроками?">
+            Удалить
+          </button>
+        </span>
+      </div>
+      <ul class="panel-detail__list">
+        {% for lesson in chapter.lessons.all %}
+        <li class="panel-detail__row" style="flex-wrap: wrap; gap: 12px;">
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-weight: 500;">{{ lesson.title }}</div>
+            <div class="panel-detail__meta">
+              {{ lesson.duration_label }} · порядок {{ lesson.order }}
+              {% if lesson.circle_tasks.all %} · 🎼 {{ lesson.circle_tasks.count }} круг(а){% endif %}
+            </div>
+            {% if lesson.circle_tasks.all %}
+              <div style="margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap;">
+                {% for ct in lesson.circle_tasks.all %}
+                <a href="{% url 'panel_circle_edit' ct.id %}"
+                   class="filter-pill filter-pill--plain"
+                   style="background: var(--color-off-white); font-size: var(--fs-12); padding: 4px 12px;">
+                  ⌬ {{ ct.title }}
+                </a>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+          <span class="panel-detail__actions">
+            <a href="{% url 'panel_lesson_circle_new' lesson.id %}" class="btn btn--ghost btn--sm" title="Привязать круг ММБ">+ Круг</a>
+            <a href="{% url 'panel_lesson_edit' lesson.id %}" class="btn btn--ghost btn--sm">Открыть</a>
+            <button type="button" class="btn btn--ghost btn--sm" style="color: var(--color-error);"
+                    data-delete-url="{% url 'panel_delete' 'lesson' lesson.id %}"
+                    data-delete-confirm="Удалить урок «{{ lesson.title }}»?">
+              Удалить
+            </button>
+          </span>
+        </li>
+        {% empty %}
+        <li style="color: var(--color-ink-56); padding: 12px 16px;">Уроков пока нет.</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% empty %}
+    <p style="color: var(--color-ink-56); text-align: center; padding: 32px;">
+      В курсе ещё нет глав. <a href="{% url 'panel_chapter_new' course.id %}" style="color: var(--color-primary);">Добавьте первую</a>.
+    </p>
+    {% endfor %}
+  {% endif %}
+</div>
+
+<div class="panel-detail" style="margin-top: 24px;">
+  <div class="panel-detail__group-title">
+    <span>Промо-лендинги этого продукта</span>
+  </div>
+  <p style="color: var(--color-ink-56); font-size: var(--fs-14); margin: 0 0 16px;">
+    Лендинги создаются в разделе <a href="{% url 'panel_pages' %}"><strong>«Страницы»</strong></a>.
+    Здесь можно <strong>привязать существующий лендинг</strong> к этому продукту —
+    его CTA-кнопки автоматически будут вести на покупку, а на публичной карточке продукта
+    появится ссылка «Открыть промо-страницу».
+  </p>
+
+  {% if landings %}
+  <ul class="panel-detail__list">
+    {% for l in landings %}
+    <li class="panel-detail__row">
+      <div>
+        <div style="font-weight: 500;">{{ l.title }}</div>
+        <div class="panel-detail__meta">
+          URL: <code>/{% if not l.is_home %}p/{{ l.slug }}/{% endif %}</code> ·
+          блоков: {{ l.blocks.count }} ·
+          {{ l.is_published|yesno:"опубликован,скрыт" }}
+        </div>
+      </div>
+      <span class="panel-detail__actions">
+        <a href="{{ l.get_absolute_url }}" target="_blank" class="btn btn--ghost btn--sm">↗ Открыть</a>
+        <a href="{% url 'panel_page_detail' l.id %}" class="btn btn--ghost btn--sm">Настроить</a>
+        <form method="post" action="{% url 'panel_product_attach_landing' object.id %}" style="display: inline;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="detach">
+          <input type="hidden" name="landing_id" value="{{ l.id }}">
+          <button type="submit" class="btn btn--ghost btn--sm" style="color: var(--color-error);"
+                  onclick="return confirm('Отвязать лендинг «{{ l.title }}» от продукта?')">Отвязать</button>
+        </form>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p style="color: var(--color-ink-56); padding: 12px 16px; margin: 0 0 16px;">
+    К этому продукту пока не привязан ни один лендинг.
+  </p>
+  {% endif %}
+
+  {% if available_landings %}
+  <form method="post" action="{% url 'panel_product_attach_landing' object.id %}"
+        style="display: flex; gap: 8px; align-items: center; padding: 16px; background: var(--color-off-white); border-radius: 12px; margin-top: 16px;">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="attach">
+    <label class="label" style="margin: 0; white-space: nowrap;">Привязать существующий лендинг:</label>
+    <select name="landing_id" class="select" style="flex: 1;">
+      {% for l in available_landings %}
+        <option value="{{ l.id }}">{{ l.title }}{% if not l.is_published %} (скрыт){% endif %}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn--primary btn--sm">Привязать</button>
+  </form>
+  {% else %}
+  <p style="color: var(--color-ink-56); font-size: var(--fs-14); margin: 16px 0 0;">
+    Свободных лендингов (не привязанных ни к одному продукту) нет.
+    Создайте новый в разделе <a href="{% url 'panel_pages' %}">«Страницы»</a>
+    или отвяжите один от другого продукта.
+  </p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

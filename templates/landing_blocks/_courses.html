@@ -1,0 +1,23 @@
+<section class="section section--tight{% if b.dark_theme %} section-dark{% endif %}" id="{{ b.anchor|default:'cards' }}">
+  <div class="container">
+    {% if b.title %}<h2 class="section-title section-title--left">{{ b.title }}</h2>{% endif %}
+    {% if b.subtitle %}<p class="lp-block-subtitle">{{ b.subtitle }}</p>{% endif %}
+    <div class="cards">
+      {% for p in products %}
+        <a href="{% url 'product_detail' p.slug %}" class="card">
+          {% if p.cover %}<img src="{{ p.cover.url }}" class="card-img" alt="">{% else %}<div class="card-img"></div>{% endif %}
+          <div class="card-body">
+            <div class="card-title">{{ p.title }}</div>
+            <div class="card-row"><span>{{ p.course.lessons_count }} уроков</span></div>
+            <div class="card-cta">
+              <span class="card-price">{{ p.price_rub|floatformat:0 }} ₽</span>
+              <span class="btn btn-gold">Купить</span>
+            </div>
+          </div>
+        </a>
+      {% empty %}
+        <p style="grid-column: 1 / -1;">Курсов пока нет.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ lesson.title }} — {{ course.title }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1>{{ course.product.title }}</h1>
+    <p style="color:var(--grey-4); max-width:880px;">{{ course.product.short_description }}</p>
+
+    {% if lesson.video_file or lesson.video_url or lesson.audio_file or lesson.cover_image %}
+    <div class="lesson-player protected{% if lesson.audio_file and not lesson.video_file and not lesson.video_url %} lesson-player--audio{% endif %}{% if lesson.cover_image and not lesson.video_file and not lesson.video_url and not lesson.audio_file %} lesson-player--image{% endif %}">
+      {% if lesson.video_file %}
+        <video class="player" src="{{ lesson.video_file.url }}" controls
+               controlsList="nodownload noremoteplayback noplaybackrate"
+               disablePictureInPicture
+               oncontextmenu="return false;"></video>
+      {% elif lesson.video_url %}
+        <iframe src="{{ lesson.video_embed_url }}" allowfullscreen allow="encrypted-media; picture-in-picture; fullscreen"></iframe>
+      {% elif lesson.audio_file %}
+        <div class="lesson-audio">
+          <img src="{% static 'img/logo-wave.svg' %}" alt="" class="lesson-audio__art">
+          <div class="lesson-audio__title">Аудио-урок</div>
+          <audio class="lesson-audio__player" src="{{ lesson.audio_file.url }}" controls
+                 controlsList="nodownload noremoteplayback"
+                 oncontextmenu="return false;"></audio>
+        </div>
+      {% elif lesson.cover_image %}
+        <img src="{{ lesson.cover_image.url }}" alt="{{ lesson.title }}" class="lesson-player__cover">
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="lesson-grid">
+      <div>
+        <div style="color:var(--grey-4); font-size:13px;">Мои курсы · {{ course.product.title }}</div>
+        <h2 style="margin:8px 0 16px;">{{ lesson.chapter.order }}. {{ lesson.title }}</h2>
+
+        {% if lesson.text %}
+        <div class="lesson-text">
+          {{ lesson.text|linebreaks }}
+        </div>
+        {% endif %}
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:24px; align-items:center;">
+          <form method="post" action="{% url 'mark_lesson_done' lesson.id %}" style="display:inline;">
+            {% csrf_token %}
+            {% if progress.is_completed %}
+              <button type="submit" class="btn btn-outline"
+                      style="color:var(--green); border-color:var(--green);"
+                      title="Снять отметку о прохождении">✓ Урок пройден (снять)</button>
+            {% else %}
+              <button type="submit" class="btn btn-outline">✓ Завершить урок</button>
+            {% endif %}
+          </form>
+
+          <a href="{% url 'course_detail' course.id %}" class="btn btn-outline">
+            ← К содержанию курса
+          </a>
+        </div>
+
+        {% if assets %}
+        <div class="lesson-assets">
+          <h3 class="lesson-assets__title">Материалы урока</h3>
+          <ul class="lesson-assets__list">
+            {% for a in assets %}
+            <li class="lesson-asset lesson-asset--{% if a.circle %}circle{% else %}{{ a.kind }}{% endif %}">
+              <div class="lesson-asset__icon" aria-hidden="true">
+                {% if a.circle %}⌬
+                {% elif a.kind == 'video' %}🎬
+                {% elif a.kind == 'audio' %}🎵
+                {% elif a.kind == 'image' %}🖼
+                {% elif a.kind == 'text'  %}📝
+                {% elif a.kind == 'circle' %}⌬
+                {% else %}📎{% endif %}
+              </div>
+              <div class="lesson-asset__body">
+                {% if a.title %}<div class="lesson-asset__title">{{ a.title }}</div>{% endif %}
+                {% if a.body %}
+                  <div class="lesson-asset__text">{{ a.body|linebreaksbr }}</div>
+                {% endif %}
+                {% if a.kind == 'circle' and a.circle %}
+                  {# Круг ММБ отрисовывается прямо здесь #}
+                  <div class="lesson-asset__circle" id="asset-circle-{{ a.id }}"
+                       data-circle-id="{{ a.circle.id }}"
+                       style="width: 100%; max-width: 480px; margin: 12px auto 0;"></div>
+                  <div style="text-align: center; margin-top: 12px;">
+                    <a href="{% url 'homework_circle' a.circle.id %}" class="btn btn-outline btn-sm">
+                      Перейти к заданию «{{ a.circle.title }}» →
+                    </a>
+                  </div>
+                {% elif a.kind == 'video' and a.video_url %}
+                  <div class="lesson-asset__video-wrap">
+                    <iframe src="{{ a.video_embed_url }}" allowfullscreen
+                            allow="encrypted-media; picture-in-picture; fullscreen"
+                            class="lesson-asset__video-iframe"></iframe>
+                  </div>
+                {% elif a.kind == 'video' and a.file %}
+                  <div class="lesson-asset__video-wrap">
+                    <video src="{{ a.file.url }}" controls
+                           controlsList="nodownload noremoteplayback noplaybackrate"
+                           disablePictureInPicture
+                           oncontextmenu="return false;"
+                           class="lesson-asset__video-iframe"></video>
+                  </div>
+                {% elif a.file %}
+                  {% if a.kind == 'image' %}
+                    <a href="{{ a.file.url }}" target="_blank" rel="noopener">
+                      <img src="{{ a.file.url }}" alt="{{ a.title }}" class="lesson-asset__img">
+                    </a>
+                  {% elif a.kind == 'audio' %}
+                    <audio src="{{ a.file.url }}" controls
+                           controlsList="nodownload noremoteplayback"
+                           oncontextmenu="return false;"
+                           class="lesson-asset__audio"></audio>
+                  {% else %}
+                    <a href="{{ a.file.url }}" download class="btn btn-outline btn-sm">
+                      ⤓ Скачать {{ a.file.name|cut:'lessons/assets/' }}
+                    </a>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        {% if circle_tasks %}
+        <div class="lesson-circles">
+          <h3 style="margin: 0 0 16px;">Домашнее задание — круг ММБ</h3>
+          <div class="lesson-circles__list">
+            {% for ct in circle_tasks %}
+              <a href="{% url 'homework_circle' ct.id %}" class="lesson-circle-card">
+                <img src="{% static 'img/illustrations/mmb-circle.svg' %}" alt="" class="lesson-circle-card__img">
+                <div class="lesson-circle-card__body">
+                  <div class="lesson-circle-card__title">⌬ {{ ct.title }}</div>
+                  <div class="lesson-circle-card__meta">{{ ct.syllables|length }} слогов{% if ct.rings.count %} · {{ ct.rings.count }} доп. кольц{{ ct.rings.count|pluralize:"о,а," }}{% endif %}</div>
+                  <span class="lesson-circle-card__cta">Перейти к заданию →</span>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <h3 class="comments-title">Комментарии {% if comments %}<small style="color: var(--color-ink-56); font-weight: 400;">({{ comments|length }})</small>{% endif %}</h3>
+
+        <form method="post" action="{% url 'add_lesson_comment' lesson.id %}" class="comment-form" style="margin-bottom: 24px;">
+          {% csrf_token %}
+          <textarea name="text" class="line-input" placeholder="Напишите комментарий…" rows="2" required style="min-height: 56px; resize: vertical;"></textarea>
+          <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
+            <button type="submit" class="btn btn-gold">Опубликовать</button>
+          </div>
+        </form>
+
+        {% for c in comments %}
+        <div class="comment">
+          <div class="comment__avatar">{{ c.user.display_initials|default:c.user.username|slice:":2"|upper }}</div>
+          <div class="comment__body">
+            <div class="comment__name">{{ c.user.full_name|default:c.user.username }}</div>
+            <p class="comment__text">{{ c.text|linebreaksbr }}</p>
+            <div class="comment__actions">
+              <span style="color: var(--color-ink-56); font-size: 13px;">{{ c.created_at|date:"d M Y H:i" }}</span>
+              {% if c.likes %}<span style="margin-left:16px; color: var(--color-primary);">👍 {{ c.likes }}</span>{% endif %}
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <p style="color: var(--color-ink-56);">Пока никто не оставил комментарий. Будьте первым!</p>
+        {% endfor %}
+      </div>
+
+      <aside class="lesson-sidebar">
+        <div class="materials-box">
+          <h4 style="margin-bottom:12px;">Курс «{{ course.product.title }}»</h4>
+          <div style="color:var(--grey-4); font-size:13px; margin-bottom:8px;">Материалы к уроку</div>
+          {% if lesson.materials_zip %}
+            <a class="btn btn-outline btn-block downloadable" href="{{ lesson.materials_zip.url }}" download>⤓ Скачать материалы</a>
+            <div style="text-align:center; color:var(--grey-4); font-size:13px; margin-top:8px;">{{ lesson.materials_size_gb }} ГБ</div>
+          {% else %}
+            <button class="btn btn-outline btn-block" disabled style="opacity:.5;">Материалы готовятся</button>
+          {% endif %}
+        </div>
+
+        <div class="content-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h4 style="margin:0;">Содержание</h4>
+            <span class="pct" style="color:var(--green); font-weight:700;">{{ percent }}%</span>
+          </div>
+          <div class="progress" style="margin-top:8px;"><i style="width:{{ percent }}%;"></i></div>
+
+          {% for ch in chapters %}
+            <details class="ch" {% if ch.id == lesson.chapter_id %}open{% endif %}>
+              <summary>
+                <div>
+                  <div style="color:var(--grey-4); font-size:12px;">Глава {{ ch.order }}</div>
+                  <div style="font-weight:600; font-size:14px;">{{ ch.title }}</div>
+                  <div style="color:var(--grey-4); font-size:12px; margin-top:4px;">▶ {{ ch.lessons.count }} уроков &nbsp;⏱ 13 ч. 12 мин.</div>
+                </div>
+                <span style="color:var(--gold);">∨</span>
+              </summary>
+              <div class="lessons-list">
+                {% for l in ch.lessons.all %}
+                  <a href="{% url 'lesson_detail' l.id %}" class="lesson-row {% if l.id in done_ids %}done{% endif %} {% if l.id == lesson.id %}current{% endif %}">
+                    <span class="bullet"></span>
+                    <span class="lesson-no">{{ forloop.counter|stringformat:"02d" }}</span>
+                    <span class="lesson-name">{{ l.title|truncatechars:30 }}</span>
+                    <span class="lesson-time">{{ l.duration_label }}</span>
+                  </a>
+                {% endfor %}
+              </div>
+            </details>
+          {% endfor %}
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{# Инициализируем круги-материалы (если у любого asset выбран круг) #}
+{% for a in assets %}{% if a.circle %}
+<script src="{% static 'js/mmb-circle.js' %}?v=7"></script>
+{% endif %}{% endfor %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const STATIC_BASE = "{% static 'audio/syllables/' %}";
+  const CANON = ["ТУ","РЭ","МО","МИ","ФА","ЗУ","СО","ЛО","ЛЯ","ЦУ","СИ","ДО"];
+
+  {% for a in assets %}{% if a.circle %}
+  // ==== Материал-круг «{{ a.circle.title|escapejs }}» ====
+  (function() {
+    if (typeof MMBCircle === "undefined") return;
+    const SYL = [{% for s in a.circle.syllables %}"{{ s }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+    const dbSounds = { {% for s in a.circle.sounds.all %}"{{ s.syllable }}": {% if s.audio %}"{{ s.audio.url }}"{% else %}null{% endif %}{% if not forloop.last %},{% endif %}{% endfor %} };
+    const mainCellColors = { {% for s in a.circle.sounds.all %}{% if s.color %}"{{ s.syllable }}": "{{ s.color }}"{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} };
+    const mainFadeBeats  = { {% for s in a.circle.sounds.all %}{% if s.fade_beats %}"{{ s.syllable }}": {{ s.fade_beats }}{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} };
+    const sounds = {};
+    SYL.forEach((s) => {
+      if (dbSounds[s]) { sounds[s] = dbSounds[s]; return; }
+      const idx = CANON.indexOf(s);
+      if (idx >= 0) sounds[s] = STATIC_BASE + String(idx).padStart(2,"0") + "_" + s + ".wav";
+    });
+    const customRings = [
+      {% for r in a.circle.rings.all %}{% if r.is_active %}
+      {
+        position: "{{ r.position }}",
+        distance: {{ r.distance }},
+        syllables: [{% for s in r.syllables %}"{{ s }}"{% if not forloop.last %},{% endif %}{% endfor %}],
+        color: "{{ r.color }}",
+        opacity: {{ r.opacity }} / 100,
+        showTicks: {{ r.show_ticks|yesno:"true,false" }},
+        sounds: { {% for s in r.sounds.all %}"{{ s.syllable }}": {% if s.audio %}"{{ s.audio.url }}"{% else %}null{% endif %}{% if not forloop.last %},{% endif %}{% endfor %} },
+        cellColors: { {% for s in r.sounds.all %}{% if s.color %}"{{ s.syllable }}": "{{ s.color }}"{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} },
+        fadeBeats: { {% for s in r.sounds.all %}{% if s.fade_beats %}"{{ s.syllable }}": {{ s.fade_beats }}{% if not forloop.last %},{% endif %}{% endif %}{% endfor %} }
+      }{% if not forloop.last %},{% endif %}
+      {% endif %}{% endfor %}
+    ];
+    new MMBCircle("#asset-circle-{{ a.id }}", {
+      syllables: SYL,
+      showMainLabels: {{ a.circle.show_main_syllables|yesno:"true,false" }},
+      sounds: sounds,
+      customRings: customRings,
+      soundsOn: {{ a.circle.play_sounds|yesno:"true,false" }},
+      accent: "{{ a.circle.accent_color }}",
+      fontSize: {{ a.circle.font_size }},
+      size: 480,
+      tempoBpm: {{ a.circle.tempo_bpm }},
+      mainCellColors: mainCellColors,
+      mainFadeBeats: mainFadeBeats,
+      useFigmaBackground: true,
+      {% if a.circle.center_image %}centerImage: "{{ a.circle.center_image.url }}",{% endif %}
+    });
+  })();
+  {% endif %}{% endfor %}
+});
+</script>
+{% endblock %}

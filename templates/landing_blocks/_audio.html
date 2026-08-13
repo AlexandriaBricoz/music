@@ -1,0 +1,12 @@
+<section class="section{% if b.dark_theme %} section-dark{% endif %}"{% if b.anchor %} id="{{ b.anchor }}"{% endif %}>
+  <div class="container">
+    {% if b.title %}<h2 class="section-title">{{ b.title }}</h2>{% endif %}
+    {% if b.subtitle %}<p class="lp-text__subtitle">{{ b.subtitle }}</p>{% endif %}
+    {% if b.media_file %}
+      <audio src="{{ b.media_file.url }}" controls controlsList="nodownload" style="width: 100%; max-width: 640px; margin: 0 auto; display: block;"></audio>
+    {% elif b.media_url %}
+      <audio src="{{ b.media_url }}" controls controlsList="nodownload" style="width: 100%; max-width: 640px; margin: 0 auto; display: block;"></audio>
+    {% endif %}
+    {% if b.body %}<div class="lp-text__body" style="margin-top: 16px;">{{ b.body|linebreaks }}</div>{% endif %}
+  </div>
+</section>

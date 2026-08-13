@@ -1,0 +1,48 @@
+{% extends "panel/_base.html" %}
+{% block head_title %}Лендинги{% endblock %}
+{% block panel_title %}Лендинги{% endblock %}
+
+{% block panel_content %}
+
+<div class="panel-toolbar">
+  <div class="panel-filters">
+    <span class="filter-pill filter-pill--plain">Все лендинги</span>
+  </div>
+  <a href="{% url 'panel_page_new' %}" class="btn btn--primary">+ Создать лендинг</a>
+</div>
+
+<div class="panel-table-wrap">
+  <table class="panel-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Заголовок</th>
+        <th>URL</th>
+        <th>Блоков</th>
+        <th>Главная</th>
+        <th>Опубликован</th>
+        <th class="col-actions"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in pages %}
+      <tr>
+        <td>{{ p.id|stringformat:"05d" }}</td>
+        <td>{{ p.title }}</td>
+        <td><code style="font-size: var(--fs-14); color: var(--color-ink-56);">/{% if not p.is_home %}p/{{ p.slug }}/{% endif %}</code></td>
+        <td>{{ p.blocks_count }}</td>
+        <td>{{ p.is_home|yesno:"✓,—" }}</td>
+        <td>{{ p.is_published|yesno:"✓,—" }}</td>
+        <td class="col-actions">
+          <a href="{{ p.get_absolute_url }}" target="_blank" class="btn btn--ghost btn--sm" title="Открыть на сайте">↗</a>
+          <a href="{% url 'panel_page_detail' p.id %}" class="btn btn--ghost btn--sm">Конструктор</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="panel-table__empty">Лендингов пока нет. <a href="{% url 'panel_page_new' %}" style="color: var(--color-primary);">Создать первый</a>.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

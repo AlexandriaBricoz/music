@@ -1,0 +1,58 @@
+{% extends "admin_panel_base.html" %}
+{% block head_title %}Пользователи{% endblock %}
+{% block panel_title %}Пользователи{% endblock %}
+
+{% block panel_content %}
+<form method="get" class="users-toolbar">
+  <div class="filters">
+    <button type="button" class="filter-pill">Фильтры</button>
+    <button type="button" class="filter-pill">Дата ⌄</button>
+    <button type="button" class="filter-pill">ID ⌄</button>
+    <a class="reset-link" href="{% url 'users_list' %}">↺ Сбросить</a>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔎</span>
+    <input name="q" value="{{ q }}" placeholder="Поиск" class="search-input">
+  </div>
+</form>
+
+<div class="users-table-wrap">
+  <table class="users-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>ФИО</th>
+        <th>Номер</th>
+        <th>Почта</th>
+        <th>Логин</th>
+        <th>Дата регистрации</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in page.object_list %}
+      <tr>
+        <td>{{ u.id|stringformat:"05d" }}</td>
+        <td>{{ u.full_name }}</td>
+        <td>{{ u.phone|default:"—" }}</td>
+        <td>{{ u.email|default:"—" }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.date_joined|date:"d M Y" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" style="text-align:center; padding:48px; color:var(--grey-4);">Ничего не найдено.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page.paginator.num_pages > 1 %}
+<div class="pager">
+  {% if page.has_previous %}
+    <a class="pager-btn" href="?page={{ page.previous_page_number }}{% if q %}&q={{ q }}{% endif %}">‹</a>
+  {% else %}<span class="pager-btn pager-btn--off">‹</span>{% endif %}
+  {% if page.has_next %}
+    <a class="pager-btn" href="?page={{ page.next_page_number }}{% if q %}&q={{ q }}{% endif %}">›</a>
+  {% else %}<span class="pager-btn pager-btn--off">›</span>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

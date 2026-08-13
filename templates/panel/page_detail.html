@@ -1,0 +1,156 @@
+{% extends "panel/_base.html" %}
+{% block head_title %}{{ page.title }}{% endblock %}
+{% block panel_title %}{{ page.title }}{% endblock %}
+
+{% block panel_content %}
+
+<a href="{% url 'panel_pages' %}" class="panel-back">← Все лендинги</a>
+
+<div class="panel-detail">
+  <div class="panel-detail__head">
+    <div>
+      <h2 style="margin: 0;">Метаданные</h2>
+      <p style="margin: 8px 0 0; color: var(--color-ink-56);">
+        URL: <code>/{% if not page.is_home %}p/{{ page.slug }}/{% endif %}</code> ·
+        Главная: {{ page.is_home|yesno:"да,нет" }} ·
+        Опубликован: {{ page.is_published|yesno:"да,нет" }}
+        {% if page.product %} · Продукт: <a href="{% url 'panel_product_edit' page.product.id %}">{{ page.product.title }}</a>{% endif %}
+        {% if page.circle %} · Круг: <a href="{% url 'panel_circle_edit' page.circle.id %}">{{ page.circle.title }}</a>{% endif %}<br>
+        Hero: «{{ page.hero_title|default:"—" }}»
+      </p>
+    </div>
+    <div class="panel-detail__actions">
+      <a href="{{ page.get_absolute_url }}" target="_blank" class="btn btn--ghost">↗ Открыть на сайте</a>
+      <a href="{% url 'panel_page_edit' page.id %}" class="btn btn--ghost">Редактировать</a>
+      <button type="button" class="btn btn--danger"
+              data-delete-url="{% url 'panel_delete' 'page' page.id %}"
+              data-delete-confirm="Удалить лендинг «{{ page.title }}» со всеми блоками?">
+        Удалить
+      </button>
+    </div>
+  </div>
+
+  <div class="panel-detail__group-title" style="margin-top: 16px;">
+    <span>Блоки ({{ page.blocks.count }})</span>
+    <span class="panel-detail__actions">
+      {% if page.blocks.count == 0 %}
+      <form method="post" action="{% url 'panel_page_seed_blocks' page.id %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--ghost" title="Создать типовой набор продающих блоков">✨ Мастер</button>
+      </form>
+      {% endif %}
+      <div class="block-add-menu" style="position: relative;">
+        <button type="button" class="btn btn--primary" id="blockAddBtn">+ Добавить блок ▾</button>
+        <div class="block-add-menu__list" id="blockAddList" hidden>
+          {% for code, label in block_kinds %}
+          <a href="{% url 'panel_block_new' page.id %}?kind={{ code }}">{{ label }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </span>
+  </div>
+
+  <ul class="panel-detail__list">
+    {% for b in page.blocks.all %}
+    <li class="panel-detail__row {% if not b.is_visible %}is-hidden-row{% endif %}">
+      <div style="display: flex; gap: 16px; align-items: center; flex: 1; min-width: 0;">
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <form method="post" action="{% url 'panel_block_move' b.id %}" style="display: inline;">
+            {% csrf_token %}
+            <input type="hidden" name="dir" value="up">
+            <button type="submit" class="btn-icon" title="Выше" style="width: 24px; height: 24px;">▲</button>
+          </form>
+          <form method="post" action="{% url 'panel_block_move' b.id %}" style="display: inline;">
+            {% csrf_token %}
+            <input type="hidden" name="dir" value="down">
+            <button type="submit" class="btn-icon" title="Ниже" style="width: 24px; height: 24px;">▼</button>
+          </form>
+        </div>
+        <div style="min-width: 0; flex: 1;">
+          <div style="font-weight: 500;">
+            {{ b.title|default:b.get_kind_display }}
+            {% if not b.is_visible %}<span style="color: var(--color-ink-56); font-weight: 400;">· скрыт</span>{% endif %}
+          </div>
+          <div class="panel-detail__meta">
+            {{ b.get_kind_display }} · порядок {{ b.order }}{% if b.body %} · текст {{ b.body|length }} симв.{% endif %}{% if b.image %} · картинка{% endif %}{% if b.media_url %} · ссылка{% endif %}{% if b.media_file %} · файл{% endif %}{% if b.items.exists %} · элементов: {{ b.items.count }}{% endif %}{% if b.anchor %} · #{{ b.anchor }}{% endif %}{% if b.dark_theme %} · тёмная{% endif %}
+          </div>
+        </div>
+      </div>
+      <span class="panel-detail__actions">
+        <a href="{% url 'panel_block_edit' b.id %}" class="btn btn--ghost btn--sm">Открыть</a>
+        <button type="button" class="btn btn--ghost btn--sm" style="color: var(--color-error);"
+                data-delete-url="{% url 'panel_delete' 'block' b.id %}"
+                data-delete-confirm="Удалить блок «{{ b.title|default:b.get_kind_display }}»?">
+          Удалить
+        </button>
+      </span>
+    </li>
+    {% empty %}
+    <li style="color: var(--color-ink-56); padding: 16px;">
+      Блоков пока нет. Нажмите «+ Добавить блок» и выберите тип.
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+
+<style>
+  .block-add-menu__list {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: var(--color-white);
+    border: 1px solid var(--color-grey-200);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 8px;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    min-width: 220px;
+  }
+  .block-add-menu__list[hidden] {
+    display: none !important;
+  }
+  .block-add-menu__list a {
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    color: var(--color-ink);
+    text-decoration: none;
+    font-size: var(--fs-14);
+  }
+  .block-add-menu__list a:hover {
+    background: var(--color-off-white);
+    color: var(--color-primary);
+  }
+  .is-hidden-row {
+    opacity: 0.55;
+  }
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function() {
+    const btn = document.getElementById("blockAddBtn");
+    const list = document.getElementById("blockAddList");
+    if (!btn || !list) return;
+    btn.addEventListener("click", function(e) {
+      e.stopPropagation();
+      list.hidden = !list.hidden;
+    });
+    // Клик по пункту меню — сразу прячем (до того как браузер уйдёт на новую страницу)
+    list.querySelectorAll("a").forEach(function(a) {
+      a.addEventListener("click", function() { list.hidden = true; });
+    });
+    // Клик вне меню
+    document.addEventListener("click", function(e) {
+      if (!list.contains(e.target) && e.target !== btn) list.hidden = true;
+    });
+    // Esc — закрыть
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Escape") list.hidden = true;
+    });
+  })();
+</script>
+{% endblock %}

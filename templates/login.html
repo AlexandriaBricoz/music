@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Вход — Матрицы Музыки Белецкого{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <img src="{% static 'img/logo/logo-full-gold.png' %}" class="auth-logo" alt="Матрицы Музыки Белецкого">
+  <h1>Вход</h1>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.username }}
+    {% if form.username.errors %}<ul class="errorlist">{% for e in form.username.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    {{ form.password }}
+    {% if form.password.errors %}<ul class="errorlist">{% for e in form.password.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    {% if form.non_field_errors %}<ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+    <div class="auth-helper">
+      Забыли пароль?<br>
+      <a href="{% url 'password_reset' %}">Восстановить пароль</a>
+    </div>
+
+    <button class="btn btn-gold btn-block" type="submit">Войти</button>
+  </form>
+</section>
+{% endblock %}

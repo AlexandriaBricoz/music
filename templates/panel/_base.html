@@ -1,0 +1,69 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block head_title %}Админ-панель{% endblock %} — Матрицы Музыки</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Montserrat+Alternates:wght@400;500;600;700&family=Sacramento&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components/buttons.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components/forms.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components/cards.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components/modals.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages/admin.css' %}">
+</head>
+<body class="panel-body">
+
+  <aside class="panel-sidebar">
+    <a href="{% url 'panel_dashboard' %}" class="panel-logo" aria-label="Матрицы Музыки Белецкого">
+      <img src="{% static 'img/logo/logo-mark-gold.png' %}" alt="">
+    </a>
+    <nav class="panel-nav" aria-label="Разделы админ-панели">
+      <a href="{% url 'panel_products' %}"    class="panel-nav__item {% if active_section == 'products' %}active{% endif %}">Продукты</a>
+      <a href="{% url 'panel_circles' %}"     class="panel-nav__item {% if active_section == 'circles' %}active{% endif %}">Круги</a>
+      <a href="{% url 'panel_users' %}"       class="panel-nav__item {% if active_section == 'users' %}active{% endif %}">Пользователи</a>
+      <a href="{% url 'panel_orders' %}"      class="panel-nav__item {% if active_section == 'orders' %}active{% endif %}">Заказы</a>
+      <a href="{% url 'panel_content_faq' %}" class="panel-nav__item {% if active_section == 'content' %}active{% endif %}">Контент</a>
+      <a href="{% url 'panel_songs' %}"             class="panel-nav__item {% if active_section == 'songs' %}active{% endif %}">Мелодии</a>
+      <a href="{% url 'panel_pages' %}"       class="panel-nav__item {% if active_section == 'pages' %}active{% endif %}">Лендинги</a>
+
+      <div class="panel-nav__group">Сайт</div>
+      <a href="{% url 'panel_site_settings' %}" class="panel-nav__item {% if active_section == 'settings' %}active{% endif %}">Реквизиты ИП</a>
+
+      <div class="panel-nav__group">Прочее</div>
+      <a href="{% url 'panel_dashboard' %}"  class="panel-nav__item {% if active_section == 'dashboard' %}active{% endif %}">Сводка</a>
+      <a href="/admin/" target="_blank"      class="panel-nav__item">Django admin ↗</a>
+      <form method="post" action="{% url 'logout' %}" style="margin: 0;">
+        {% csrf_token %}
+        <button type="submit" class="panel-nav__item" style="width: 100%; text-align: left; font: inherit; cursor: pointer; color: var(--color-error);">Выйти</button>
+      </form>
+    </nav>
+  </aside>
+
+  <header class="panel-header">
+    <div></div>
+    <a href="{% url 'profile' %}" class="panel-user" title="Профиль">
+      <span class="panel-user__avatar">{{ user.display_initials|default:user.username|slice:":2"|upper }}</span>
+      <span>{{ user.last_name|default:user.first_name|default:user.username }}{% if user.first_name and user.last_name %} {{ user.first_name|slice:":1" }}.{% endif %}</span>
+    </a>
+  </header>
+
+  <main class="panel-main">
+    <h1 class="panel-h1">{% block panel_title %}{% endblock %}</h1>
+
+    {% if messages %}
+    <ul class="messages">
+      {% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% block panel_content %}{% endblock %}
+  </main>
+
+  <script src="{% static 'js/panel.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

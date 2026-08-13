@@ -1,0 +1,37 @@
+{% load static %}
+<header class="site-header{% block header_class %}{% endblock %}">
+  <div class="container">
+    <a href="{% url 'landing' %}" class="logo">
+      <span class="logo-icon"></span>
+      <span class="logo-text">
+        <span>Матрицы музыки</span>
+        <span class="logo-script">Белецкого</span>
+      </span>
+    </a>
+
+    <nav class="site-nav">
+      {% if user.is_authenticated %}
+        <a href="{% url 'my_courses' %}" class="{% if request.resolver_match.url_name == 'my_courses' %}active{% endif %}">Мои курсы</a>
+        <a href="{% url 'all_courses' %}" class="{% if request.resolver_match.url_name == 'all_courses' %}active{% endif %}">Все курсы</a>
+        <a href="{% url 'bonus' %}" class="{% if request.resolver_match.url_name == 'bonus' %}active{% endif %}">Бонусы</a>
+        {% if user.is_staff %}
+          <a href="{% url 'panel_dashboard' %}" class="{% if request.resolver_match.url_name|slice:':6' == 'panel_' %}active{% endif %}">Админка</a>
+        {% endif %}
+      {% else %}
+        <a href="#author">Автор</a>
+        <a href="#product">Продукт</a>
+        <a href="{% url 'all_courses' %}">Курсы</a>
+        <a href="#founders">Основатели</a>
+      {% endif %}
+    </nav>
+
+    <div class="user-area">
+      {% if user.is_authenticated %}
+        <span class="coin"><span class="coin-icon"></span>{{ user.golden_circles }}</span>
+        <a href="{% url 'profile' %}" class="avatar">{{ user.display_initials }}</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="login-link">Войти</a>
+      {% endif %}
+    </div>
+  </div>
+</header>

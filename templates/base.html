@@ -1,0 +1,38 @@
+{% load static asset_version %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Матрицы Музыки Белецкого{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Montserrat+Alternates:wght@400;500;600;700&family=Sacramento&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static_v 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/components/buttons.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/components/forms.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/components/cards.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/components/modals.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/main.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% include "partials/_header.html" %}
+
+  {% if messages %}
+  <ul class="messages container">
+    {% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  {% include "partials/_footer.html" %}
+  {% include "partials/_cookie_banner.html" %}
+
+  <script src="{% static 'js/mmb-circle.js' %}?v=7"></script>
+  <script src="{% static 'js/protect.js' %}"></script>
+  <script src="{% static 'js/panel.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,59 @@
+<section class="section{% if b.dark_theme %} section-dark{% endif %}"{% if b.anchor %} id="{{ b.anchor }}"{% endif %}>
+  <div class="container">
+    {% if b.title %}<h2 class="section-title">{{ b.title }}</h2>{% endif %}
+    {% if b.subtitle %}<p class="lp-text__subtitle">{{ b.subtitle }}</p>{% endif %}
+    {% if b.body %}<div class="lp-text__body" style="margin: 8px auto 20px; max-width: 780px;">{{ b.body|linebreaks }}</div>{% endif %}
+    {% if b.image %}
+      <div class="lp-image" style="margin-bottom: 20px;">
+        <img src="{{ b.image.url }}" alt="{{ b.title }}">
+      </div>
+    {% endif %}
+    {% if b.media_file %}
+      <div class="hero-video" style="margin-bottom: 20px;">
+        {% with b.media_file.url|lower as murl %}
+          {% if ".mp3" in murl or ".m4a" in murl or ".ogg" in murl or ".wav" in murl %}
+            <audio src="{{ b.media_file.url }}" controls controlsList="nodownload" style="width:100%"></audio>
+          {% else %}
+            <video src="{{ b.media_file.url }}" controls playsinline controlsList="nodownload"></video>
+          {% endif %}
+        {% endwith %}
+      </div>
+    {% elif b.media_url %}
+      <div class="hero-video" style="margin-bottom: 20px;">
+        <iframe src="{{ b.media_embed_url }}" allowfullscreen allow="encrypted-media; picture-in-picture; fullscreen"></iframe>
+      </div>
+    {% endif %}
+    <div class="lp-features">
+      {% for item in b.items.all %}
+      {% if item.link_url %}
+      <a class="lp-feature lp-feature--link" href="{{ item.link_url }}">
+        {% if item.icon %}<div class="lp-feature__icon">{{ item.icon }}</div>{% endif %}
+        {% if item.image %}<img src="{{ item.image.url }}" alt="" class="lp-feature__img">{% endif %}
+        {% if item.title %}<div class="lp-feature__title">{{ item.title }}</div>{% endif %}
+        {% if item.subtitle %}<div class="lp-feature__subtitle">{{ item.subtitle }}</div>{% endif %}
+        {% if item.text %}<div class="lp-feature__text">{{ item.text|linebreaksbr }}</div>{% endif %}
+      </a>
+      {% else %}
+      <div class="lp-feature">
+        {% if item.icon %}<div class="lp-feature__icon">{{ item.icon }}</div>{% endif %}
+        {% if item.image %}<img src="{{ item.image.url }}" alt="" class="lp-feature__img">{% endif %}
+        {% if item.title %}<div class="lp-feature__title">{{ item.title }}</div>{% endif %}
+        {% if item.subtitle %}<div class="lp-feature__subtitle">{{ item.subtitle }}</div>{% endif %}
+        {% if item.text %}<div class="lp-feature__text">{{ item.text|linebreaksbr }}</div>{% endif %}
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% with url=b.resolved_button_url %}
+      {% if b.button_text or url %}
+      <div style="text-align:center; margin-top: 24px;">
+        {% if url %}
+          <a class="btn btn-gold" href="{{ url }}">{{ b.button_text|default:"Подробнее" }}</a>
+        {% elif b.button_text %}
+          <span class="btn btn-gold" style="opacity:.6; cursor:default;">{{ b.button_text }}</span>
+        {% endif %}
+      </div>
+      {% endif %}
+    {% endwith %}
+  </div>
+</section>

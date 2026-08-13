@@ -1,0 +1,109 @@
+{% extends "panel/_base.html" %}
+{% load panel_tags %}
+{% block head_title %}{{ page_title }}{% endblock %}
+{% block panel_title %}{{ page_title }}{% endblock %}
+
+{% block panel_content %}
+
+<a href="{% url 'panel_product_edit' course.product_id %}" class="panel-back">← {{ course.title }} · {{ chapter.title }}</a>
+
+<form method="post" enctype="multipart/form-data" class="panel-form" novalidate>
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+  <div class="panel-form__errors">
+    {% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="panel-form__grid">
+    {% for field in form %}
+    {% with wtype=field|fieldwidget %}
+    <div class="field panel-form__field{% if field.errors %} has-error{% endif %}{% if wtype == 'CheckboxInput' %} field--checkbox{% endif %}{% if wtype == 'Textarea' %} field--wide{% endif %}">
+      {% if wtype == 'CheckboxInput' %}
+        <label class="checkbox">{{ field }}<span class="checkbox__box"></span>{{ field.label }}</label>
+      {% elif wtype == 'ClearableFileInput' or wtype == 'FileInput' %}
+        <label class="label{% if field.field.required %} label--required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {% include "panel/_file_field.html" with field=field %}
+      {% else %}
+        <label class="label{% if field.field.required %} label--required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+      {% endif %}
+      {% if field.help_text %}<small class="help">{{ field.help_text|safe }}</small>{% endif %}
+      {% for err in field.errors %}<span class="error-text">{{ err }}</span>{% endfor %}
+    </div>
+    {% endwith %}
+    {% endfor %}
+  </div>
+
+  <div class="panel-form__actions">
+    <div class="panel-form__actions-left">
+      {% if object and delete_url %}
+        <button type="button" class="btn btn--danger"
+                data-delete-url="{{ delete_url }}"
+                data-delete-confirm="Удалить урок безвозвратно?">Удалить</button>
+      {% endif %}
+    </div>
+    <div class="panel-form__actions-right">
+      <a href="{{ back_url }}" class="btn btn--ghost">Отмена</a>
+      <button type="submit" class="btn btn--primary">Сохранить</button>
+    </div>
+  </div>
+</form>
+
+{% if lesson %}
+<div class="panel-detail" style="margin-top: 24px;">
+  <div class="panel-detail__group-title">
+    <span>Музыкальные круги (домашние задания)</span>
+    <a href="{% url 'panel_lesson_circle_new' lesson.id %}" class="btn btn--primary btn--sm">+ Добавить круг</a>
+  </div>
+  <ul class="panel-detail__list">
+    {% for c in circles %}
+    <li class="panel-detail__row">
+      <div>
+        <div style="font-weight: 500;">⌬ {{ c.title }}</div>
+        <div class="panel-detail__meta">
+          {{ c.syllables|length }} слогов · акцент <code>{{ c.accent_color }}</code>
+          · слоёв круга: {{ c.rings.count }}
+        </div>
+      </div>
+      <span class="panel-detail__actions">
+        <a href="{% url 'panel_circle_edit' c.id %}" class="btn btn--ghost btn--sm">Открыть</a>
+        <button type="button" class="btn btn--ghost btn--sm" style="color: var(--color-error);"
+                data-delete-url="{% url 'panel_delete' 'circle' c.id %}"
+                data-delete-confirm="Удалить круг «{{ c.title }}»?">Удалить</button>
+      </span>
+    </li>
+    {% empty %}
+    <li style="color: var(--color-ink-56); padding: 12px 16px;">Кругов пока нет. Добавьте — и ученик увидит задание под уроком.</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<div class="panel-detail" style="margin-top: 24px;">
+  <div class="panel-detail__group-title">
+    <span>Материалы урока</span>
+    <a href="{% url 'panel_asset_new' lesson.id %}" class="btn btn--primary btn--sm">+ Добавить материал</a>
+  </div>
+  <ul class="panel-detail__list">
+    {% for asset in assets %}
+    <li class="panel-detail__row">
+      <div>
+        <div style="font-weight: 500;">{{ asset.title|default:asset.get_kind_display }}</div>
+        <div class="panel-detail__meta">{{ asset.get_kind_display }}{% if asset.file %} · {{ asset.file.name|cut:"lessons/assets/" }}{% endif %}</div>
+      </div>
+      <span class="panel-detail__actions">
+        <a href="{% url 'panel_asset_edit' asset.id %}" class="btn btn--ghost btn--sm">Открыть</a>
+        <button type="button" class="btn btn--ghost btn--sm" style="color: var(--color-error);"
+                data-delete-url="{% url 'panel_delete' 'asset' asset.id %}"
+                data-delete-confirm="Удалить материал?">Удалить</button>
+      </span>
+    </li>
+    {% empty %}
+    <li style="color: var(--color-ink-56); padding: 12px 16px;">Материалов пока нет.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% endblock %}

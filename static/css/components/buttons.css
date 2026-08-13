@@ -1,0 +1,177 @@
+/* =============================================================
+   buttons.css — кнопки UI Kit (74:629 Primary CTA, 74:646 Login Button,
+   74:695 Button, 74:751/74:897 CTA Button)
+   ============================================================= */
+
+/* Базовый класс */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-10);
+  font-family: var(--font-sans);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-16);
+  line-height: 1;
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);   /* 36px — primary CTA */
+  padding: var(--space-12) var(--space-38);
+  cursor: pointer;
+  transition:
+    background-color .2s ease,
+    color .2s ease,
+    border-color .2s ease,
+    box-shadow .2s ease,
+    transform .05s ease;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled,
+.btn.is-disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+.btn .btn__icon {
+  display: inline-flex;
+  width: 1em;
+  height: 1em;
+}
+
+/* ----- Варианты ----- */
+
+/* Primary — золото, чёрный текст */
+.btn--primary {
+  background: var(--color-primary);
+  color: var(--color-ink);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  box-shadow: var(--shadow-glow-gold);
+  color: var(--color-ink);
+}
+
+/* Secondary — обводка золотом, чёрный текст */
+.btn--secondary {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: var(--color-primary);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background: var(--color-primary);
+  color: var(--color-ink);
+}
+
+/* Ghost — без обводки, для второстепенных действий */
+.btn--ghost {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: transparent;
+  padding-left: var(--space-16);
+  padding-right: var(--space-16);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: var(--color-grey-200);
+  color: var(--color-ink);
+}
+
+/* Dark — на тёмной шапке (login) */
+.btn--dark {
+  background: var(--color-ink);
+  color: var(--color-primary);
+}
+
+.btn--dark:hover:not(:disabled) {
+  background: var(--color-grey-900);
+  color: var(--color-primary);
+}
+
+/* Danger — для logout/удаления */
+.btn--danger {
+  background: var(--color-error);
+  color: var(--color-white);
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: var(--color-error-80);
+  color: var(--color-white);
+}
+
+/* Link — кнопка-ссылка */
+.btn--link {
+  background: transparent;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  color: var(--color-primary);
+  font-weight: var(--fw-regular);
+}
+
+.btn--link:hover:not(:disabled) {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
+
+/* ----- Размеры ----- */
+
+.btn--sm {
+  font-size: var(--fs-14);
+  padding: var(--space-8) var(--space-24);
+}
+
+.btn--md {
+  /* default */
+}
+
+.btn--lg {
+  font-size: var(--fs-18);
+  padding: var(--space-16) var(--space-40);
+}
+
+.btn--full {
+  width: 100%;
+}
+
+/* ----- Иконка-кнопка (close, arrow, etc) ----- */
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-circle);
+  background: transparent;
+  color: var(--color-ink);
+  border: none;
+  cursor: pointer;
+  transition: background-color .2s ease;
+}
+
+.btn-icon:hover:not(:disabled) {
+  background: var(--color-grey-200);
+}
+
+.btn-icon:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.btn-icon svg,
+.btn-icon img {
+  width: 20px;
+  height: 20px;
+}

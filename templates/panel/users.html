@@ -1,0 +1,66 @@
+{% extends "panel/_base.html" %}
+{% block head_title %}Пользователи{% endblock %}
+{% block panel_title %}Пользователи{% endblock %}
+
+{% block panel_content %}
+
+<form method="get" class="panel-toolbar">
+  <div class="panel-filters">
+    <button type="button" class="filter-pill filter-pill--plain">Фильтры</button>
+    <button type="button" class="filter-pill">Дата</button>
+    <button type="button" class="filter-pill">ID</button>
+    <a class="reset-link" href="{% url 'panel_users' %}">↺ Сбросить</a>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon" aria-hidden="true"></span>
+    <input name="q" value="{{ q }}" placeholder="Поиск" class="search-input" autocomplete="off">
+  </div>
+</form>
+
+<div class="panel-table-wrap">
+  <table class="panel-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>ФИО</th>
+        <th>Номер</th>
+        <th>Почта</th>
+        <th>Логин</th>
+        <th>Дата регистрации</th>
+        <th class="col-actions"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in page.object_list %}
+      <tr>
+        <td>{{ u.id|stringformat:"05d" }}</td>
+        <td>{{ u.full_name|default:u.username }}</td>
+        <td>{{ u.phone|default:"—" }}</td>
+        <td>{{ u.email|default:"—" }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.date_joined|date:"d M Y" }}</td>
+        <td class="col-actions">
+          <a href="{% url 'panel_user_detail' u.id %}" class="btn btn--ghost btn--sm" title="Открыть карточку">Открыть</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="panel-table__empty">Ничего не найдено.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page.paginator.num_pages > 1 %}
+<div class="pager">
+  {% if page.has_previous %}
+    <a class="pager-btn" href="?page={{ page.previous_page_number }}{% if q %}&q={{ q }}{% endif %}">‹</a>
+  {% else %}<span class="pager-btn pager-btn--off">‹</span>{% endif %}
+  <span style="color: var(--color-ink-56); padding: 0 12px;">
+    {{ page.number }} / {{ page.paginator.num_pages }}
+  </span>
+  {% if page.has_next %}
+    <a class="pager-btn" href="?page={{ page.next_page_number }}{% if q %}&q={{ q }}{% endif %}">›</a>
+  {% else %}<span class="pager-btn pager-btn--off">›</span>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

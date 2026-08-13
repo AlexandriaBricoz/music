@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Профиль{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+
+    <div class="profile-head">
+      {% if user.avatar %}
+        <img src="{{ user.avatar.url }}" alt="" style="width:140px; height:140px; border-radius:50%; object-fit:cover;">
+      {% else %}
+        <div class="big-avatar">{{ user.display_initials }}</div>
+      {% endif %}
+      <div>
+        <div class="name">{{ user.full_name }}</div>
+        <div class="id">ID: {{ user.id|stringformat:"010d" }}</div>
+        <div style="margin-top:8px;">
+          <span class="coin"><span class="coin-icon"></span>{{ user.golden_circles }}</span>
+          <span style="color:var(--grey-4); margin-left:8px;">Уровень {{ user.level }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-figma">
+      <div class="panel">
+        <h3>Персональные данные</h3>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <label class="field-label">Фамилия</label>
+          <input class="line-input" type="text" name="last_name" value="{{ user.last_name }}" placeholder="Фамилия">
+
+          <label class="field-label">Имя</label>
+          <input class="line-input" type="text" name="first_name" value="{{ user.first_name }}" placeholder="Имя">
+
+          <label class="field-label">Отчество (при наличии)</label>
+          <input class="line-input" type="text" name="patronymic" value="{{ user.patronymic }}" placeholder="Отчество">
+
+          <label class="field-label">Почта</label>
+          <input class="line-input" type="email" name="email" value="{{ user.email }}" placeholder="E-mail">
+
+          <label class="field-label">Номер</label>
+          <input class="line-input" type="text" name="phone" value="{{ user.phone }}" placeholder="+7 ___ ___-__-__">
+
+          <label class="field-label">Логин</label>
+          <input class="line-input" type="text" value="{{ user.username }}" readonly>
+
+          <label class="field-label">Аватар</label>
+          <input class="line-input" type="file" name="avatar">
+
+          {% if form.non_field_errors %}<ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+          {% if not has_privacy_consent %}
+          <label style="display:flex; gap:10px; align-items:flex-start; margin-top:20px; font-size:14px; line-height:1.4;">
+            <input type="checkbox" name="agree_privacy" value="1" required style="margin-top:3px;">
+            <span>Я даю согласие на обработку моих персональных данных в соответствии с
+              <a href="{% url 'privacy' %}" target="_blank" rel="noopener">Политикой</a>
+              и принимаю условия
+              <a href="{% url 'agreement' %}" target="_blank" rel="noopener">Пользовательского соглашения</a>.
+            </span>
+          </label>
+          {% endif %}
+
+          <button class="btn btn-outline" name="save_profile" style="margin-top:20px;">Изменить данные</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Смена пароля при входе</h3>
+        <form method="post">
+          {% csrf_token %}
+          <label class="field-label">Текущий пароль</label>
+          <input class="line-input" type="password" name="old_password" placeholder="Текущий пароль" required>
+
+          <label class="field-label">Новый пароль</label>
+          <input class="line-input" type="password" name="new_password1" placeholder="Новый пароль" required>
+
+          <label class="field-label">Повторите пароль</label>
+          <input class="line-input" type="password" name="new_password2" placeholder="Повторите пароль" required>
+
+          {% if pwd_form.non_field_errors %}<ul class="errorlist">{% for e in pwd_form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+          <button class="btn btn-gold" name="save_password" style="margin-top:20px;">Установить пароль</button>
+        </form>
+      </div>
+    </div>
+
+    <form method="post" action="{% url 'logout' %}" style="display: inline;">
+      {% csrf_token %}
+      <button type="submit" class="logout-link" style="background: none; border: none; cursor: pointer; font: inherit; color: inherit; padding: 0;">Выйти с аккаунта</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{% if ok %}Оплата успешна{% else %}Оплата не прошла{% endif %} — {{ order.product.title }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:640px;">
+    {% if ok %}
+      <h1>Спасибо за покупку!</h1>
+      <div class="card" style="padding:32px; margin-top:24px;">
+        <p>Заказ №{{ order.id }} — «{{ order.product.title }}».</p>
+        {% if order.status == "paid" %}
+          <p>Оплата подтверждена. Доступ к материалам открыт.</p>
+          <a class="btn btn-gold" href="{% url 'my_courses' %}">Мои курсы</a>
+        {% else %}
+          <p>Мы получили ваш платёж и ждём подтверждения от банка — доступ откроется автоматически в течение нескольких минут.</p>
+          <a class="btn btn-outline" href="{% url 'my_courses' %}">В мой кабинет</a>
+        {% endif %}
+      </div>
+    {% else %}
+      <h1>Оплата не прошла</h1>
+      <div class="card" style="padding:32px; margin-top:24px;">
+        <p>Заказ №{{ order.id }} — «{{ order.product.title }}» не был оплачен.</p>
+        <p>Если это ошибка — попробуйте ещё раз или свяжитесь с поддержкой.</p>
+        <a class="btn btn-gold" href="{% url 'checkout' order.product.slug %}">Попробовать ещё раз</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

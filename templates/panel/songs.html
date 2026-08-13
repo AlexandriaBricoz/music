@@ -1,0 +1,47 @@
+{% extends "panel/_base.html" %}
+{% block head_title %}Мелодии{% endblock %}
+{% block panel_title %}Мелодии для круга на главной{% endblock %}
+
+{% block panel_content %}
+
+<div class="panel-toolbar">
+  <div class="panel-filters">
+    <span class="filter-pill filter-pill--plain">Все мелодии</span>
+  </div>
+  <a href="{% url 'panel_song_new' %}" class="btn btn--primary">+ Добавить мелодию</a>
+</div>
+
+<div class="panel-table-wrap">
+  <table class="panel-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Название</th>
+        <th>URL-метка</th>
+        <th>Мелодия</th>
+        <th>Темп</th>
+        <th>Показывается</th>
+        <th class="col-actions"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in songs %}
+      <tr>
+        <td>{{ s.order }}</td>
+        <td>{{ s.name }}</td>
+        <td><code style="font-size: var(--fs-14); color: var(--color-ink-56);">{{ s.slug }}</code></td>
+        <td><code style="font-size: var(--fs-12);">{{ s.melody|truncatechars:80 }}</code></td>
+        <td>{{ s.tempo }} BPM</td>
+        <td>{{ s.is_active|yesno:"✓,—" }}</td>
+        <td class="col-actions">
+          <a href="{% url 'panel_song_edit' s.id %}" class="btn btn--ghost btn--sm">Открыть</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="panel-table__empty">Мелодий пока нет.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

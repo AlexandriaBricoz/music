@@ -1,0 +1,63 @@
+{% extends "panel/_base.html" %}
+{% block head_title %}Продукты{% endblock %}
+{% block panel_title %}Продукты{% endblock %}
+
+{% block panel_content %}
+
+<div class="panel-toolbar">
+  <div class="panel-filters">
+    <span class="filter-pill filter-pill--plain">Все продукты</span>
+  </div>
+  <a href="{% url 'panel_product_new' %}" class="btn btn--primary">+ Добавить продукт</a>
+</div>
+
+<div class="panel-table-wrap">
+  <table class="panel-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Название</th>
+        <th>Цена ₽</th>
+        <th>Цена ⌬</th>
+        <th>Активен</th>
+        <th>Лендинг</th>
+        <th class="col-actions"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td>{{ p.id|stringformat:"05d" }}</td>
+        <td>
+          {{ p.title }}
+          {% if p.short_description %}<div class="panel-detail__meta">{{ p.short_description }}</div>{% endif %}
+        </td>
+        <td>{{ p.price_rub }}</td>
+        <td>{% if p.price_circles %}{{ p.price_circles }}{% else %}—{% endif %}</td>
+        <td>{{ p.is_active|yesno:"✓,—" }}</td>
+        <td>
+          {% for l in p.landings.all %}
+            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+              <a href="{% url 'panel_page_detail' l.id %}" style="color: var(--color-primary);" title="Настроить лендинг">{{ l.title|truncatechars:30 }}</a>
+              {% if l.is_published %}
+                <a href="{{ l.get_absolute_url }}" target="_blank" title="Открыть на сайте" style="color: var(--color-ink-56); text-decoration: none;">↗</a>
+              {% else %}
+                <span style="color: var(--color-ink-56); font-size: 11px;">(скрыт)</span>
+              {% endif %}
+            </div>
+          {% empty %}
+            <span style="color: var(--color-ink-56);">—</span>
+          {% endfor %}
+        </td>
+        <td class="col-actions">
+          <a href="{% url 'panel_product_edit' p.id %}" class="btn btn--ghost btn--sm">Открыть</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="panel-table__empty">Продуктов пока нет.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

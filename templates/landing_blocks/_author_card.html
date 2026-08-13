@@ -1,0 +1,21 @@
+<div class="author-card{% if not has_photo %} author-card--no-photo{% endif %}">
+  <div class="author-card__body">
+    <h3 class="author-card__name">{{ b.title|default:featured_author.author_name|default:"Белецкий Сергей Владимирович" }}</h3>
+    <p class="author-card__role">{{ b.subtitle|default:"Заслуженный работник культуры РФ" }}</p>
+    {% if b.body %}
+      <div class="author-card__bio">{{ b.body|linebreaks }}</div>
+    {% elif featured_author.author_bio %}
+      <div class="author-card__bio">{{ featured_author.author_bio|linebreaksbr }}</div>
+    {% else %}
+      <ul class="author-card__list">
+        <li>Эксперт по развитию музыкальных способностей</li>
+        <li>Автор 5 патентов, 47 учебно-игровых методических пособий</li>
+        <li>Обладатель 7-ми золотых медалей международных Салонов изобретений</li>
+        <li>Основоположник новой общедоступной музыкальной системы «Матрицы музыки»</li>
+      </ul>
+    {% endif %}
+  </div>
+  {% if has_photo %}
+  <div class="author-card__photo" style="background-image: url('{{ photo_url }}');"></div>
+  {% endif %}
+</div>

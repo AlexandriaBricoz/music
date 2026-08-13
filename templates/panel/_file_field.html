@@ -1,0 +1,24 @@
+{% comment %}Частичный шаблон для красивого рендера file/image-полей формы.
+Использование: {% include "panel/_file_field.html" with field=field %}{% endcomment %}
+<div class="file-field" data-file-field>
+  {% if field.value %}
+  <div class="file-field__current">
+    <div class="file-field__info">
+      <div class="file-field__name">{{ field.value }}</div>
+      {% if field.value.url %}
+      <a href="{{ field.value.url }}" target="_blank" class="file-field__link">↗ Открыть</a>
+      {% endif %}
+    </div>
+    <label class="file-field__delete">
+      <input type="checkbox" name="{{ field.html_name }}-clear" id="{{ field.id_for_label }}-clear">
+      <span class="file-field__delete-text">🗑 Удалить</span>
+    </label>
+  </div>
+  <label class="file-field__replace-label">Заменить файл:</label>
+  {% endif %}
+  <label class="file-field__drop" for="{{ field.id_for_label }}">
+    <span class="file-field__drop-btn">Выбрать файл</span>
+    <span class="file-field__drop-hint" data-file-hint>или перетащите сюда</span>
+  </label>
+  <input type="file" name="{{ field.html_name }}" id="{{ field.id_for_label }}" class="file-input-hidden"{% if field.field.widget.attrs.accept %} accept="{{ field.field.widget.attrs.accept }}"{% endif %}>
+</div>

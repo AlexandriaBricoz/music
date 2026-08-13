@@ -1,0 +1,46 @@
+{% extends "panel/_base.html" %}
+{% block head_title %}Доска почёта{% endblock %}
+{% block panel_title %}Доска почёта{% endblock %}
+
+{% block panel_content %}
+
+<div class="panel-toolbar">
+  <div class="panel-filters">
+    <a href="{% url 'panel_content_faq' %}"          class="filter-pill filter-pill--plain">FAQ</a>
+    <a href="{% url 'panel_content_testimonials' %}" class="filter-pill filter-pill--plain">Отзывы</a>
+    <a href="{% url 'panel_content_founders' %}"     class="filter-pill filter-pill--plain">Основатели</a>
+    <span class="filter-pill filter-pill--plain" style="background: var(--color-primary); color: var(--color-ink); border-color: var(--color-primary);">Доска почёта</span>
+  </div>
+  <a href="{% url 'panel_honor_new' %}" class="btn btn--primary">+ Добавить место</a>
+</div>
+
+<div class="panel-table-wrap">
+  <table class="panel-table">
+    <thead>
+      <tr>
+        <th>Место</th>
+        <th>Пользователь</th>
+        <th>Очки</th>
+        <th>Курс/комментарий</th>
+        <th class="col-actions"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in entries %}
+      <tr>
+        <td><span style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--color-primary); color: var(--color-ink); font-weight: 700;">{{ e.rank }}</span></td>
+        <td>{{ e.user.full_name|default:e.user.username }}</td>
+        <td>{{ e.score }}</td>
+        <td>{{ e.note|default:"—" }}</td>
+        <td class="col-actions">
+          <a href="{% url 'panel_honor_edit' e.id %}" class="btn btn--ghost btn--sm">Открыть</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="panel-table__empty">Записей пока нет.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

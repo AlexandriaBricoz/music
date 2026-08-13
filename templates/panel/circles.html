@@ -1,0 +1,72 @@
+{% extends "panel/_base.html" %}
+{% block head_title %}Круги ММБ{% endblock %}
+{% block panel_title %}Круги ММБ{% endblock %}
+
+{% block panel_content %}
+
+<div class="panel-detail" style="background: linear-gradient(135deg, rgba(217,182,1,0.10), rgba(217,182,1,0.03)); border: 1px solid rgba(217,182,1,0.35); border-radius: 18px; padding: 20px 24px; margin-bottom: 24px;">
+  <div style="font-weight: 600; font-size: 16px; margin-bottom: 4px;">
+    ⭐ Как привязать круг к лендингу
+  </div>
+  <div style="color: var(--color-ink-56); font-size: 14px;">
+    Круг привязывается через настройки лендинга.
+    Откройте раздел <a href="{% url 'panel_pages' %}"><strong>«Страницы»</strong></a>, выберите нужный лендинг (в том числе главную) и укажите поле <em>«Круг на странице»</em>.
+    Один и тот же круг можно назначить нескольким лендингам.
+  </div>
+</div>
+
+<div class="panel-toolbar">
+  <div class="panel-filters">
+    <button type="button" class="filter-pill filter-pill--plain">Все задания</button>
+  </div>
+  <a href="{% url 'panel_circle_new' %}" class="btn btn--primary">+ Добавить задание</a>
+</div>
+
+<div class="panel-table-wrap">
+  <table class="panel-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Название</th>
+        <th>Уроки</th>
+        <th>Лендинги</th>
+        <th>Продукты</th>
+        <th>Слогов</th>
+        <th>Колец</th>
+        <th class="col-actions">Действия</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in tasks %}
+      <tr>
+        <td>{{ t.id|stringformat:"05d" }}</td>
+        <td>{{ t.title }}</td>
+        <td>{% if t.lessons %}<span title="{{ t.lessons }}">{{ t.lessons|truncatechars:40 }}</span>{% if t.lessons_count > 1 %} <span style="color: var(--color-ink-56); font-size: 12px;">×{{ t.lessons_count }}</span>{% endif %}{% else %}—{% endif %}</td>
+        <td>
+          {% for l in t.landings %}
+            <a href="{% url 'panel_page_edit' l.id %}" title="Настроить лендинг">{{ l.title }}{% if l.is_home %} ⭐{% endif %}</a>{% if not forloop.last %}, {% endif %}
+          {% empty %}
+            <span style="color: var(--color-ink-56);">—</span>
+          {% endfor %}
+        </td>
+        <td>
+          {% for p in t.products %}
+            <a href="{% url 'panel_product_edit' p.id %}" title="Открыть продукт">{{ p.title|truncatechars:25 }}</a>{% if not forloop.last %}, {% endif %}
+          {% empty %}
+            <span style="color: var(--color-ink-56);">—</span>
+          {% endfor %}
+        </td>
+        <td>{{ t.syllables_count }}</td>
+        <td>{{ t.rings_count }}</td>
+        <td class="col-actions">
+          <a href="{% url 'panel_circle_edit' t.id %}" class="btn btn--ghost btn--sm">Открыть</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="panel-table__empty">Заданий пока нет.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

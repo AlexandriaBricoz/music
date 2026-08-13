@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load panel_tags %}
+{% block title %}Магазин — Матрицы Музыки Белецкого{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h2 class="block-title">Магазин</h2>
+    <p style="color:var(--grey-4); margin-bottom:32px;">Все доступные курсы и продукты по авторской методике.</p>
+
+    <div class="course-grid">
+      {% for p in products %}
+        {% with buy_url=promo_urls|get_item:p.id %}
+        <a class="course-card{% if p.course.id in owned_course_ids %} course-card--owned{% endif %}"
+           href="{% if buy_url and p.course.id not in owned_course_ids %}{{ buy_url }}{% else %}{% url 'product_detail' p.slug %}{% endif %}">
+          {% if p.course.id in owned_course_ids %}
+            <span class="card__owned-badge" title="Вы уже купили этот курс">✓ Куплено</span>
+          {% endif %}
+          {% if p.cover %}<img src="{{ p.cover.url }}" alt="">{% else %}<div class="course-card__cover"></div>{% endif %}
+          <div class="course-card__body">
+            <div class="course-card__title">{{ p.title }}</div>
+            <div class="course-card__sub">{{ p.course.lessons_count }} уроков</div>
+            <div class="course-card__cta">
+              {% if p.course.id in owned_course_ids %}
+                <span class="course-card__price" style="color: var(--green, #00C974);">В моих курсах</span>
+                <span class="btn btn-outline btn-sm">Открыть →</span>
+              {% else %}
+                <span class="course-card__price">{{ p.price_rub|floatformat:0 }} ₽</span>
+                <span class="coin">{{ p.reward_circles }} <span class="coin-icon"></span></span>
+              {% endif %}
+            </div>
+          </div>
+        </a>
+        {% endwith %}
+      {% empty %}
+        <p style="grid-column: 1 / -1;">Курсов пока нет.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

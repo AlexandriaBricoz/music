@@ -1,0 +1,18 @@
+<section class="section{% if b.dark_theme %} section-dark{% endif %}" id="{{ b.anchor|default:'author' }}">
+  <div class="container">
+    <h2 class="section-title">Автор курса</h2>
+    {% if b.image %}
+      {% with has_photo=1 photo_url=b.image.url %}
+        {% include "landing_blocks/_author_card.html" %}
+      {% endwith %}
+    {% elif featured_author.author_photo %}
+      {% with has_photo=1 photo_url=featured_author.author_photo.url %}
+        {% include "landing_blocks/_author_card.html" %}
+      {% endwith %}
+    {% else %}
+      {% with has_photo=0 photo_url="" %}
+        {% include "landing_blocks/_author_card.html" %}
+      {% endwith %}
+    {% endif %}
+  </div>
+</section>

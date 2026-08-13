@@ -1,0 +1,59 @@
+{% extends "panel/_base.html" %}
+{% block head_title %}Сводка{% endblock %}
+{% block panel_title %}Сводка{% endblock %}
+
+{% block panel_content %}
+
+<div class="panel-metrics">
+  <div class="metric">
+    <span class="metric__label">Пользователи</span>
+    <span class="metric__value">{{ stats.users_total }}</span>
+    <span class="metric__hint">Учеников: {{ stats.students_total }}</span>
+  </div>
+  <div class="metric">
+    <span class="metric__label">Курсы</span>
+    <span class="metric__value">{{ stats.courses_total }}</span>
+    <span class="metric__hint">Уроков: {{ stats.lessons_total }}</span>
+  </div>
+  <div class="metric">
+    <span class="metric__label">Задания-круги</span>
+    <span class="metric__value">{{ stats.circles_total }}</span>
+  </div>
+  <div class="metric">
+    <span class="metric__label">Кругов выдано</span>
+    <span class="metric__value metric__value--gold">{{ stats.circles_minted }}</span>
+    <span class="metric__hint">Всего у учеников на балансе</span>
+  </div>
+</div>
+
+<section class="panel-section">
+  <h2 class="panel-section__title">Быстрые действия</h2>
+  <div class="panel-quick">
+    <a href="{% url 'panel_users' %}" class="quick-card">
+      <h3 class="quick-card__title">Пользователи</h3>
+      <p class="quick-card__desc">Поиск, фильтрация и редактирование учеников.</p>
+    </a>
+    <a href="{% url 'panel_products' %}" class="quick-card">
+      <h3 class="quick-card__title">Продукты и курсы</h3>
+      <p class="quick-card__desc">Цены, обложки, главы и уроки — всё внутри карточки продукта.</p>
+    </a>
+    <a href="{% url 'panel_circles' %}" class="quick-card">
+      <h3 class="quick-card__title">Круги ММБ</h3>
+      <p class="quick-card__desc">Задания-круги, слоги, звуки, кольца.</p>
+    </a>
+    <a href="/admin/core/landing/" class="quick-card">
+      <h3 class="quick-card__title">Конструктор лендинга</h3>
+      <p class="quick-card__desc">Hero, FAQ, отзывы, автор, основатели.</p>
+    </a>
+    <a href="/admin/core/product/" class="quick-card">
+      <h3 class="quick-card__title">Продукты</h3>
+      <p class="quick-card__desc">Цена в ₽ и кругах, бонусная программа.</p>
+    </a>
+    <a href="/admin/core/sitesettings/" class="quick-card">
+      <h3 class="quick-card__title">Реквизиты ИП</h3>
+      <p class="quick-card__desc">ИНН, ОГРНИП, телефон, e-mail для футера.</p>
+    </a>
+  </div>
+</section>
+
+{% endblock %}

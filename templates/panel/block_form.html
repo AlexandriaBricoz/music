@@ -1,0 +1,85 @@
+{% extends "panel/_base.html" %}
+{% load panel_tags %}
+{% block head_title %}{{ page_title }}{% endblock %}
+{% block panel_title %}{{ page_title }}{% endblock %}
+
+{% block panel_content %}
+
+<a href="{% url 'panel_page_detail' page.id %}" class="panel-back">← {{ page.title }}</a>
+
+<form method="post" enctype="multipart/form-data" class="panel-form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+  <div class="panel-form__errors">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+  {% endif %}
+  <div class="panel-form__grid">
+    {% for field in form %}
+    {% with wtype=field|fieldwidget %}
+    <div class="field panel-form__field{% if field.errors %} has-error{% endif %}{% if wtype == 'CheckboxInput' %} field--checkbox{% endif %}{% if wtype == 'Textarea' %} field--wide{% endif %}">
+      {% if wtype == 'CheckboxInput' %}
+        <label class="checkbox">{{ field }}<span class="checkbox__box"></span>{{ field.label }}</label>
+      {% elif wtype == 'ClearableFileInput' or wtype == 'FileInput' %}
+        <label class="label{% if field.field.required %} label--required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {% include "panel/_file_field.html" with field=field %}
+      {% else %}
+        <label class="label{% if field.field.required %} label--required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+      {% endif %}
+      {% if field.help_text %}<small class="help">{{ field.help_text|safe }}</small>{% endif %}
+      {% for err in field.errors %}<span class="error-text">{{ err }}</span>{% endfor %}
+    </div>
+    {% endwith %}
+    {% endfor %}
+  </div>
+  <div class="panel-form__actions">
+    <div class="panel-form__actions-left">
+      {% if object %}
+        <button type="button" class="btn btn--danger"
+                data-delete-url="{{ delete_url }}"
+                data-delete-confirm="Удалить блок «{{ object.title|default:object.get_kind_display }}»?">Удалить блок</button>
+      {% endif %}
+    </div>
+    <div class="panel-form__actions-right">
+      <a href="{{ back_url }}" class="btn btn--ghost">Отмена</a>
+      <button type="submit" class="btn btn--primary">Сохранить</button>
+    </div>
+  </div>
+</form>
+
+{% if blk and has_items_ui %}
+<div class="panel-detail" style="margin-top: 24px;">
+  <div class="panel-detail__group-title">
+    <span>Элементы блока ({{ items|length }})</span>
+    <a href="{% url 'panel_block_item_new' blk.id %}" class="btn btn--primary btn--sm">+ Добавить элемент</a>
+  </div>
+  <p style="color: var(--color-ink-56); font-size: var(--fs-14); margin: 0 0 16px;">
+    Каждый элемент — это отдельная карточка/пункт списка. Порядок задаётся полем «Порядок» внутри элемента.
+  </p>
+  <ul class="panel-detail__list">
+    {% for i in items %}
+    <li class="panel-detail__row">
+      <div style="display:flex; align-items:center; gap: 12px;">
+        {% if i.icon %}<span style="font-size: 22px;">{{ i.icon }}</span>{% endif %}
+        {% if i.image %}<img src="{{ i.image.url }}" alt="" style="width: 40px; height: 40px; object-fit: cover; border-radius: 6px;">{% endif %}
+        <div>
+          <div style="font-weight: 500;">{{ i.title|default:i.subtitle|default:"(без заголовка)" }}</div>
+          <div class="panel-detail__meta">
+            порядок {{ i.order }}{% if i.text %} · {{ i.text|truncatechars:60 }}{% endif %}
+          </div>
+        </div>
+      </div>
+      <span class="panel-detail__actions">
+        <a href="{% url 'panel_block_item_edit' i.id %}" class="btn btn--ghost btn--sm">Открыть</a>
+        <button type="button" class="btn btn--ghost btn--sm" style="color: var(--color-error);"
+                data-delete-url="{% url 'panel_delete' 'blockitem' i.id %}"
+                data-delete-confirm="Удалить элемент «{{ i.title|default:'(без заголовка)' }}»?">Удалить</button>
+      </span>
+    </li>
+    {% empty %}
+    <li style="color: var(--color-ink-56); padding: 12px 16px;">Пока нет элементов. Добавьте первую карточку.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,67 @@
+==> 1/10 Обновление системы
+==> 2/10 Установка пакетов
+==> 3/10 Пользователь и каталоги
+==> 4/10 PostgreSQL
+ALTER ROLE
+    Создан /opt/matrici/.env с автогенерированными секретами
+==> 5/10 Python venv + зависимости
+==> 6/10 Миграции БД и сборка статики
+Operations to perform:
+  Apply all migrations: admin, auth, contenttypes, core, sessions
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying core.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying core.0002_landingsong... OK
+  Applying core.0003_syllable... OK
+  Applying core.0004_lessoncomment... OK
+  Applying core.0005_circlering_circleringsound... OK
+  Applying core.0006_circletask_background_image_and_more... OK
+  Applying core.0007_circlering_show_ticks... OK
+  Applying core.0008_circlering_show_ticks_default_true... OK
+  Applying core.0009_lesson_audio_file... OK
+  Applying core.0010_landing_hero_video... OK
+  Applying sessions.0001_initial... OK
+
+172 static files copied to '/opt/matrici/app/staticfiles'.
+==> 7/10 systemd unit для gunicorn
+Created symlink /etc/systemd/system/multi-user.target.wants/matrici.service → /etc/systemd/system/matrici.service.
+active
+==> 8/10 nginx-конфиг
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+==> 9/10 Firewall
+Rules updated
+Rules updated (v6)
+Rules updated
+Rules updated (v6)
+Rules updated
+Rules updated (v6)
+Command may disrupt existing ssh connections. Proceed with operation (y|n)? Firewall is active and enabled on system startup
+==> 10/10 HTTPS-сертификат (Let's Encrypt)
+    DNS ещё не указывает на сервер (77.95.201.30 vs 2a03:6f00:a::2:c304).
+    Когда A-запись обновится, выполните:
+      certbot --nginx -d matricimuziki.ru -d www.matricimuziki.ru --redirect
+
+✓ Установка завершена.
+  Сайт:   https://matricimuziki.ru
+  Логи:   /var/log/matrici/{access,error}.log
+  Команды:
+    systemctl restart matrici   — перезапуск Django
+    systemctl reload  nginx     — перечитать nginx-конфиг
+    journalctl -u matrici -f    — живые логи приложения

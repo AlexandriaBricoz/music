@@ -1,0 +1,51 @@
+{% extends "panel/_base.html" %}
+{% load panel_tags %}
+{% block head_title %}{{ page_title }}{% endblock %}
+{% block panel_title %}{{ page_title }}{% endblock %}
+
+{% block panel_content %}
+
+<div class="panel-toolbar">
+  <div class="panel-filters">
+    <a href="{% url 'panel_content_faq' %}"          class="filter-pill filter-pill--plain {% if section == 'faq' %}is-active{% endif %}">FAQ</a>
+    <a href="{% url 'panel_content_testimonials' %}" class="filter-pill filter-pill--plain {% if section == 'testimonials' %}is-active{% endif %}">Отзывы</a>
+    <a href="{% url 'panel_content_founders' %}"     class="filter-pill filter-pill--plain {% if section == 'founders' %}is-active{% endif %}">Основатели</a>
+    <a href="{% url 'panel_honors' %}"               class="filter-pill filter-pill--plain {% if section == 'honors' %}is-active{% endif %}">Доска почёта</a>
+  </div>
+  <a href="{{ new_url }}" class="btn btn--primary">+ Добавить</a>
+</div>
+
+<div class="panel-table-wrap">
+  <table class="panel-table">
+    <thead>
+      <tr>
+        {% for col_key, col_label in columns %}
+          <th>{{ col_label }}</th>
+        {% endfor %}
+        <th class="col-actions"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for it in items %}
+      <tr>
+        {% for col_key, col_label in columns %}
+          <td>
+            {% if col_key == 'is_visible' %}
+              {{ it.is_visible|yesno:"✓,—" }}
+            {% else %}
+              {{ it|getattr:col_key|default:"—" }}
+            {% endif %}
+          </td>
+        {% endfor %}
+        <td class="col-actions">
+          <a href="{% url form_url_name it.id %}" class="btn btn--ghost btn--sm">Открыть</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="{{ columns|length|add:1 }}" class="panel-table__empty">Записей нет.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}
