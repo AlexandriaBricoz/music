@@ -167,6 +167,9 @@ urlpatterns = [
          name="offer"),
     path("privacy/", TemplateView.as_view(template_name="static_pages/privacy.html"),
          name="privacy"),
+    path("consent-personal-data/",
+         TemplateView.as_view(template_name="static_pages/consent_personal_data.html"),
+         name="consent_personal_data"),
 
     # Styleguide (dev tool) — UI Kit на странице, для визуальной проверки.
     path("_styleguide/", TemplateView.as_view(template_name="styleguide.html"),

@@ -52,10 +52,10 @@
           {% if not has_privacy_consent %}
           <label style="display:flex; gap:10px; align-items:flex-start; margin-top:20px; font-size:14px; line-height:1.4;">
             <input type="checkbox" name="agree_privacy" value="1" required style="margin-top:3px;">
-            <span>Я даю согласие на обработку моих персональных данных в соответствии с
-              <a href="{% url 'privacy' %}" target="_blank" rel="noopener">Политикой</a>
-              и принимаю условия
-              <a href="{% url 'agreement' %}" target="_blank" rel="noopener">Пользовательского соглашения</a>.
+            <span>Я ознакомился и согласен со следующими документами:
+              <br><a href="{% url 'privacy' %}" target="_blank" rel="noopener">Политика конфиденциальности</a>
+              <br><a href="{% url 'consent_personal_data' %}" target="_blank" rel="noopener">Согласие на обработку персональных данных</a>
+              <br><a href="{% url 'agreement' %}" target="_blank" rel="noopener">Пользовательское соглашение</a>
             </span>
           </label>
           {% endif %}

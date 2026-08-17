@@ -50,9 +50,15 @@
         <label style="display:flex; gap:10px; align-items:flex-start; margin-top:16px; font-size:14px; line-height:1.4;">
           <input type="checkbox" name="agree_offer" value="1" required style="margin-top:3px;">
           <span>Я принимаю условия
-            <a href="{% url 'offer' %}" target="_blank" rel="noopener">Публичной оферты</a>
-            и даю согласие на обработку персональных данных в соответствии с
-            <a href="{% url 'privacy' %}" target="_blank" rel="noopener">Политикой</a>.
+            <a href="{% url 'offer' %}" target="_blank" rel="noopener">Публичной оферты</a>.
+          </span>
+        </label>
+
+        <label style="display:flex; gap:10px; align-items:flex-start; margin-top:12px; font-size:14px; line-height:1.4;">
+          <input type="checkbox" name="agree_personal_data" value="1" required style="margin-top:3px;">
+          <span>Я ознакомился и согласен со следующими документами:
+            <br><a href="{% url 'privacy' %}" target="_blank" rel="noopener">Политика конфиденциальности</a>
+            <br><a href="{% url 'consent_personal_data' %}" target="_blank" rel="noopener">Согласие на обработку персональных данных</a>
           </span>
         </label>
 

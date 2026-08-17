@@ -548,7 +548,10 @@ def checkout_pay(request, slug):
         messages.error(request, "Укажите телефон для фискального чека")
         return redirect("checkout", slug=product.slug)
     if not request.POST.get("agree_offer"):
-        messages.error(request, "Примите условия публичной оферты и политики обработки ПД")
+        messages.error(request, "Примите условия публичной оферты")
+        return redirect("checkout", slug=product.slug)
+    if not request.POST.get("agree_personal_data"):
+        messages.error(request, "Подтвердите согласие на обработку персональных данных")
         return redirect("checkout", slug=product.slug)
 
     order = Order.objects.create(
