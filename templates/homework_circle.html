@@ -304,8 +304,10 @@
       function tick() {
         if (i >= tokens.length) { hwStop(); return; }
         const t = tokens[i++];
-        if (t !== "|" && sounds[t]) {
-          new Audio(sounds[t]).play().catch(() => {});
+        if (t !== "|") {
+          const m = t.match(/^(.+?)(-?\d+)?$/);
+          const url = sounds[t] || (m ? sounds[m[1]] : null);
+          if (url) new Audio(url).play().catch(() => {});
           hwFlash(t);
         }
         hwTimer = setTimeout(tick, noteMs);

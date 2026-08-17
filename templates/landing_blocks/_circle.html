@@ -147,7 +147,12 @@
             function tick() {
               if (i >= tokens.length) { stop(); return; }
               const t = tokens[i++];
-              if (t !== "|" && sounds[t]) { new Audio(sounds[t]).play().catch(() => {}); flash(t); }
+              if (t !== "|") {
+                const m = t.match(/^(.+?)(-?\d+)?$/);
+                const url = sounds[t] || (m ? sounds[m[1]] : null);
+                if (url) new Audio(url).play().catch(() => {});
+                flash(t);
+              }
               timer = setTimeout(tick, noteMs);
             }
             tick();
