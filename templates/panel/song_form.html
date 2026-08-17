@@ -227,8 +227,10 @@
         if (!playTimer && i > 0) return; // остановили
         if (i >= tokens.length) { stopPlay(); return; }
         const t = tokens[i++];
-        if (t !== "|" && sounds[t]) {
-          new Audio(sounds[t]).play().catch(() => {});
+        if (t !== "|") {
+          const m = t.match(/^(.+?)(-?\d+)?$/);
+          const url = sounds[t] || (m ? sounds[m[1]] : null);
+          if (url) new Audio(url).play().catch(() => {});
         }
         playTimer = setTimeout(tick, noteMs);
       }
