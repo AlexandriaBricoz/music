@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Проверьте почту — Матрицы Музыки Белецкого{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <img src="{% static 'img/logo/logo-full-gold.png' %}" class="auth-logo" alt="Матрицы Музыки Белецкого">
+  <h1>Проверьте почту</h1>
+
+  <p style="font-size:16px; line-height:1.6; text-align:center;">
+    {% if email %}Мы отправили письмо на <b>{{ email }}</b>.{% else %}Мы отправили вам письмо.{% endif %}
+    <br>Перейдите по ссылке из письма, чтобы подтвердить e-mail и войти в аккаунт.
+  </p>
+
+  <p style="font-size:13px; color:var(--grey-4); text-align:center; margin-top:14px;">
+    Ссылка действует 24 часа. Если письмо не пришло — проверьте папку «Спам».
+  </p>
+
+  <form method="post" action="{% url 'resend_verification' %}" style="margin-top:16px;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline btn-block">Отправить письмо ещё раз</button>
+  </form>
+
+  <div class="auth-helper" style="margin-top:16px;">
+    <a href="{% url 'login' %}">Вернуться ко входу</a>
+  </div>
+</section>
+{% endblock %}

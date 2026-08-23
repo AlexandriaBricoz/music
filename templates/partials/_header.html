@@ -30,6 +30,7 @@
         <span class="coin"><span class="coin-icon"></span>{{ user.golden_circles }}</span>
         <a href="{% url 'profile' %}" class="avatar">{{ user.display_initials }}</a>
       {% else %}
+        <a href="{% url 'signup' %}" class="login-link" style="margin-right:8px;">Регистрация</a>
         <a href="{% url 'login' %}" class="login-link">Войти</a>
       {% endif %}
     </div>

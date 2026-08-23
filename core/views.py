@@ -3,7 +3,6 @@ import logging
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.paginator import Paginator
@@ -16,12 +15,19 @@ from django.views.decorators.http import require_POST
 
 logger = logging.getLogger(__name__)
 
-from .forms import PasswordChangeSimpleForm, ProfileForm, StyledLoginForm
+from .forms import (
+    PasswordResetRequestForm,
+    ProfileForm,
+    SetNewPasswordForm,
+    SignupForm,
+    StyledLoginForm,
+)
 from .models import (
     Chapter,
     CircleSubmission,
     CircleTask,
     Course,
+    EmailToken,
     Enrollment,
     FAQ,
     Founder,
@@ -223,6 +229,237 @@ class StyledAdminLoginView(LoginView):
 
 class StyledLogoutView(LogoutView):
     next_page = reverse_lazy("landing")
+
+
+# ------- E-mail verification & password reset (собственный flow) -------
+
+def _send_mail(subject: str, template_txt: str, template_html: str | None,
+               to_email: str, context: dict):
+    """Обёртка над send_mail: рендерит текстовый и HTML-варианты."""
+    from django.core.mail import EmailMultiAlternatives
+    from django.template.loader import render_to_string
+    txt_body = render_to_string(template_txt, context)
+    msg = EmailMultiAlternatives(
+        subject=subject,
+        body=txt_body,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=[to_email],
+    )
+    if template_html:
+        html_body = render_to_string(template_html, context)
+        msg.attach_alternative(html_body, "text/html")
+    msg.send(fail_silently=False)
+
+
+def _send_verify_email(request, user, raw_token: str):
+    site = SiteSettings.load()
+    link = request.build_absolute_uri(
+        reverse("verify_email", args=[raw_token])
+    )
+    _send_mail(
+        subject="Подтверждение e-mail — Матрицы Музыки Белецкого",
+        template_txt="emails/verify_email.txt",
+        template_html="emails/verify_email.html",
+        to_email=user.email,
+        context={"user": user, "link": link, "site": site},
+    )
+
+
+def _send_password_reset_email(request, user, raw_token: str):
+    site = SiteSettings.load()
+    link = request.build_absolute_uri(
+        reverse("password_reset_confirm_token", args=[raw_token])
+    )
+    _send_mail(
+        subject="Сброс пароля — Матрицы Музыки Белецкого",
+        template_txt="emails/password_reset.txt",
+        template_html="emails/password_reset.html",
+        to_email=user.email,
+        context={"user": user, "link": link, "site": site},
+    )
+
+
+def signup(request):
+    """Регистрация с подтверждением e-mail."""
+    if request.user.is_authenticated:
+        return redirect("my_courses")
+
+    if request.method == "POST":
+        form = SignupForm(request.POST)
+        if form.is_valid():
+            email = form.cleaned_data["email"]
+            # Если уже был непдтверждённый юзер с этим e-mail — переиспользуем.
+            user = User.objects.filter(email__iexact=email, is_email_verified=False).first()
+            if user is None:
+                # username = e-mail (уникален в БД).
+                username = email
+                base = username
+                i = 0
+                while User.objects.filter(username=username).exists():
+                    i += 1
+                    username = f"{base}.{i}"
+                user = User(
+                    username=username,
+                    email=email,
+                    first_name=form.cleaned_data["first_name"],
+                    last_name=form.cleaned_data["last_name"],
+                    is_email_verified=False,
+                )
+            else:
+                user.first_name = form.cleaned_data["first_name"]
+                user.last_name = form.cleaned_data["last_name"]
+            user.set_password(form.cleaned_data["password1"])
+            user.save()
+
+            # Фиксируем согласия (152-ФЗ / оферта).
+            record_consent(request, "privacy", context="signup")
+            record_consent(request, "offer", context="signup")
+
+            _, raw = EmailToken.issue(user, EmailToken.KIND_EMAIL_VERIFY,
+                                      ttl_hours=24, ip=_client_ip(request))
+            try:
+                _send_verify_email(request, user, raw)
+            except Exception as e:
+                logger.exception("Не удалось отправить письмо подтверждения: %s", e)
+                messages.error(request, "Не удалось отправить письмо. Попробуйте позже.")
+                return redirect("signup")
+
+            request.session["pending_verify_email"] = user.email
+            return redirect("verify_email_sent")
+    else:
+        form = SignupForm()
+
+    return render(request, "signup.html", {"form": form})
+
+
+def verify_email_sent(request):
+    email = request.session.get("pending_verify_email", "")
+    return render(request, "verify_email_sent.html", {"email": email})
+
+
+def verify_email(request, token):
+    """Подтверждение e-mail по одноразовому токену."""
+    from django.contrib.auth import login
+    from django.utils import timezone
+
+    obj = EmailToken.consume(token, EmailToken.KIND_EMAIL_VERIFY)
+    if not obj:
+        return render(request, "verify_email_failed.html", status=400)
+
+    user = obj.user
+    if not user.is_email_verified:
+        user.is_email_verified = True
+        user.email_verified_at = timezone.now()
+        user.save(update_fields=["is_email_verified", "email_verified_at"])
+    obj.mark_used()
+
+    # Авто-логин после подтверждения.
+    user.backend = "django.contrib.auth.backends.ModelBackend"
+    login(request, user)
+    messages.success(request, "E-mail подтверждён. Добро пожаловать!")
+    return redirect("my_courses")
+
+
+@require_POST
+def resend_verification(request):
+    """Повторная отправка письма подтверждения. Rate-limit: 1 в 60 сек."""
+    import time
+    email = (request.POST.get("email") or request.session.get("pending_verify_email") or "").strip().lower()
+    if not email:
+        messages.error(request, "Не указан e-mail")
+        return redirect("login")
+
+    now = time.time()
+    last = request.session.get("resend_verify_ts", 0)
+    if now - last < 60:
+        messages.error(request, "Подождите минуту перед повторной отправкой.")
+        return redirect("verify_email_sent")
+
+    user = User.objects.filter(email__iexact=email).order_by("-id").first()
+    if user and not user.is_email_verified:
+        _, raw = EmailToken.issue(user, EmailToken.KIND_EMAIL_VERIFY,
+                                  ttl_hours=24, ip=_client_ip(request))
+        try:
+            _send_verify_email(request, user, raw)
+        except Exception as e:
+            logger.exception("Не удалось повторно отправить письмо: %s", e)
+
+    request.session["resend_verify_ts"] = now
+    request.session["pending_verify_email"] = email
+    messages.success(request, "Если аккаунт существует, письмо отправлено ещё раз.")
+    return redirect("verify_email_sent")
+
+
+def password_reset_request(request):
+    """Форма «Забыли пароль» — принимает e-mail, шлёт письмо с токеном."""
+    if request.method == "POST":
+        form = PasswordResetRequestForm(request.POST)
+        if form.is_valid():
+            email = form.cleaned_data["email"]
+            user = User.objects.filter(email__iexact=email).order_by("-is_email_verified", "-id").first()
+            if user:
+                _, raw = EmailToken.issue(user, EmailToken.KIND_PASSWORD_RESET,
+                                          ttl_hours=1, ip=_client_ip(request))
+                try:
+                    _send_password_reset_email(request, user, raw)
+                except Exception as e:
+                    logger.exception("Не удалось отправить письмо сброса пароля: %s", e)
+            return redirect("password_reset_sent")
+    else:
+        form = PasswordResetRequestForm()
+    return render(request, "password_reset_request.html", {"form": form})
+
+
+def password_reset_sent(request):
+    return render(request, "password_reset_sent.html")
+
+
+def password_reset_confirm_token(request, token):
+    """Форма ввода нового пароля по одноразовой ссылке."""
+    from django.contrib.auth import login
+
+    obj = EmailToken.consume(token, EmailToken.KIND_PASSWORD_RESET)
+    if not obj:
+        return render(request, "password_reset_invalid.html", status=400)
+
+    user = obj.user
+    if request.method == "POST":
+        form = SetNewPasswordForm(user, request.POST)
+        if form.is_valid():
+            form.save()
+            obj.mark_used()
+            # Если e-mail ещё не подтверждён — подтверждаем: пользователь получил письмо.
+            if not user.is_email_verified:
+                from django.utils import timezone
+                user.is_email_verified = True
+                user.email_verified_at = timezone.now()
+                user.save(update_fields=["is_email_verified", "email_verified_at"])
+            user.backend = "django.contrib.auth.backends.ModelBackend"
+            login(request, user)
+            messages.success(request, "Пароль изменён. Вы вошли в аккаунт.")
+            return redirect("my_courses")
+    else:
+        form = SetNewPasswordForm(user)
+    return render(request, "password_reset_confirm.html", {"form": form})
+
+
+@login_required
+@require_POST
+def profile_request_password_change(request):
+    """Отправляет пользователю письмо со ссылкой для смены пароля."""
+    user = request.user
+    if not user.email:
+        messages.error(request, "У аккаунта не указан e-mail — задайте его в профиле.")
+        return redirect("profile")
+    _, raw = EmailToken.issue(user, EmailToken.KIND_PASSWORD_RESET,
+                              ttl_hours=1, ip=_client_ip(request))
+    try:
+        _send_password_reset_email(request, user, raw)
+        messages.success(request, f"Ссылка для смены пароля отправлена на {user.email}.")
+    except Exception as e:
+        logger.exception("Не удалось отправить письмо смены пароля: %s", e)
+        messages.error(request, "Не удалось отправить письмо. Попробуйте позже.")
+    return redirect("profile")
 
 
 # ------- Private (кабинет ученика) -------
@@ -483,19 +720,8 @@ def profile(request):
     else:
         form = ProfileForm(instance=request.user)
 
-    if request.method == "POST" and "save_password" in request.POST:
-        pwd_form = PasswordChangeSimpleForm(request.user, request.POST)
-        if pwd_form.is_valid():
-            pwd_form.save()
-            update_session_auth_hash(request, request.user)
-            messages.success(request, "Пароль изменён")
-            return redirect("profile")
-    else:
-        pwd_form = PasswordChangeSimpleForm(request.user)
-
     return render(request, "profile.html", {
         "form": form,
-        "pwd_form": pwd_form,
         "has_privacy_consent": has_privacy_consent,
     })
 

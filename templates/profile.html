@@ -65,22 +65,21 @@
       </div>
 
       <div class="panel">
-        <h3>Смена пароля при входе</h3>
-        <form method="post">
+        <h3>Смена пароля</h3>
+        <p style="color:var(--grey-4); font-size:14px; line-height:1.6; margin-top:0;">
+          Мы отправим на вашу почту <b>{{ user.email }}</b> одноразовую ссылку —
+          перейдите по ней, чтобы задать новый пароль.
+          {% if not user.is_email_verified %}<br><span style="color:#b46a00;">E-mail пока не подтверждён — сначала подтвердите его.</span>{% endif %}
+        </p>
+        <form method="post" action="{% url 'profile_request_password_change' %}" style="margin-top:16px;">
           {% csrf_token %}
-          <label class="field-label">Текущий пароль</label>
-          <input class="line-input" type="password" name="old_password" placeholder="Текущий пароль" required>
-
-          <label class="field-label">Новый пароль</label>
-          <input class="line-input" type="password" name="new_password1" placeholder="Новый пароль" required>
-
-          <label class="field-label">Повторите пароль</label>
-          <input class="line-input" type="password" name="new_password2" placeholder="Повторите пароль" required>
-
-          {% if pwd_form.non_field_errors %}<ul class="errorlist">{% for e in pwd_form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
-
-          <button class="btn btn-gold" name="save_password" style="margin-top:20px;">Установить пароль</button>
+          <button class="btn btn-gold btn-block" type="submit"{% if not user.email %} disabled{% endif %}>
+            Отправить ссылку на смену пароля
+          </button>
         </form>
+        <p style="color:var(--grey-4); font-size:12px; margin-top:12px;">
+          Ссылка действует 1 час. Если письмо не пришло — проверьте папку «Спам».
+        </p>
       </div>
     </div>
 

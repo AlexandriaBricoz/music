@@ -111,10 +111,24 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "my_courses"
 LOGOUT_REDIRECT_URL = "landing"
 
-# Письма в DEBUG идут в консоль (для восстановления пароля).
-# В проде заменить на django.core.mail.backends.smtp.EmailBackend и настроить SMTP.
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-DEFAULT_FROM_EMAIL = "noreply@matricimuziki.ru"
+# E-mail: если задан DJANGO_EMAIL_HOST — используем SMTP (прод), иначе консоль (dev).
+if os.environ.get("DJANGO_EMAIL_HOST"):
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = os.environ["DJANGO_EMAIL_HOST"]
+    EMAIL_PORT = int(os.environ.get("DJANGO_EMAIL_PORT", "587"))
+    EMAIL_HOST_USER = os.environ.get("DJANGO_EMAIL_USER", "")
+    EMAIL_HOST_PASSWORD = os.environ.get("DJANGO_EMAIL_PASSWORD", "")
+    EMAIL_USE_TLS = os.environ.get("DJANGO_EMAIL_TLS", "1") == "1"
+    EMAIL_USE_SSL = os.environ.get("DJANGO_EMAIL_SSL", "0") == "1"
+    EMAIL_TIMEOUT = int(os.environ.get("DJANGO_EMAIL_TIMEOUT", "20"))
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+DEFAULT_FROM_EMAIL = os.environ.get(
+    "DJANGO_DEFAULT_FROM_EMAIL",
+    "Матрицы Музыки Белецкого <noreply@matricimuziki.ru>",
+)
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
 # Production-режим: безопасность и HTTPS
 if not DEBUG:

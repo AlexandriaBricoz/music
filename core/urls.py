@@ -1,5 +1,4 @@
-from django.contrib.auth import views as auth_views
-from django.urls import path, reverse_lazy
+from django.urls import path
 from django.views.generic import TemplateView
 
 from . import views
@@ -26,23 +25,19 @@ urlpatterns = [
     path("login-admin/", views.StyledAdminLoginView.as_view(), name="login_admin"),
     path("logout/", views.StyledLogoutView.as_view(), name="logout"),
 
-    # Восстановление пароля (стандартный Django flow)
-    path("password-reset/", auth_views.PasswordResetView.as_view(
-        template_name="password_reset.html",
-        success_url=reverse_lazy("password_reset_done"),
-        email_template_name="password_reset_email.txt",
-        subject_template_name="password_reset_subject.txt",
-    ), name="password_reset"),
-    path("password-reset/done/", auth_views.PasswordResetDoneView.as_view(
-        template_name="password_reset_done.html",
-    ), name="password_reset_done"),
-    path("password-reset/<uidb64>/<token>/", auth_views.PasswordResetConfirmView.as_view(
-        template_name="password_reset_confirm.html",
-        success_url=reverse_lazy("password_reset_complete"),
-    ), name="password_reset_confirm"),
-    path("password-reset/complete/", auth_views.PasswordResetCompleteView.as_view(
-        template_name="password_reset_complete.html",
-    ), name="password_reset_complete"),
+    # Регистрация с подтверждением e-mail
+    path("signup/", views.signup, name="signup"),
+    path("verify-email/sent/", views.verify_email_sent, name="verify_email_sent"),
+    path("verify-email/resend/", views.resend_verification, name="resend_verification"),
+    path("verify-email/<str:token>/", views.verify_email, name="verify_email"),
+
+    # Восстановление / смена пароля через e-mail
+    path("password-reset/", views.password_reset_request, name="password_reset"),
+    path("password-reset/sent/", views.password_reset_sent, name="password_reset_sent"),
+    path("password-reset/confirm/<str:token>/", views.password_reset_confirm_token,
+         name="password_reset_confirm_token"),
+    path("profile/change-password/",
+         views.profile_request_password_change, name="profile_request_password_change"),
 
     # Кабинет ученика
     path("my/", views.my_courses, name="my_courses"),

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Ссылка недействительна — Матрицы Музыки Белецкого{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <img src="{% static 'img/logo/logo-full-gold.png' %}" class="auth-logo" alt="Матрицы Музыки Белецкого">
+  <h1>Ссылка недействительна</h1>
+
+  <p style="font-size:15px; line-height:1.6; text-align:center;">
+    Ссылка для подтверждения e-mail просрочена или уже была использована.<br>
+    Запросите новое письмо на странице повторной отправки.
+  </p>
+
+  <form method="post" action="{% url 'resend_verification' %}" style="margin-top:16px;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline btn-block">Отправить новое письмо</button>
+  </form>
+
+  <div class="auth-helper" style="margin-top:16px;">
+    <a href="{% url 'login' %}">К странице входа</a>
+  </div>
+</section>
+{% endblock %}

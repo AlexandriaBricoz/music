@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Регистрация — Матрицы Музыки Белецкого{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <img src="{% static 'img/logo/logo-full-gold.png' %}" class="auth-logo" alt="Матрицы Музыки Белецкого">
+  <h1>Регистрация</h1>
+  <p style="text-align:center; color:var(--grey-4); font-size:14px; margin:-4px 0 20px;">
+    Мы отправим письмо для подтверждения e-mail.
+  </p>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    {{ form.first_name }}
+    {% if form.first_name.errors %}<ul class="errorlist">{% for e in form.first_name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+    {{ form.last_name }}
+    {% if form.last_name.errors %}<ul class="errorlist">{% for e in form.last_name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+    {{ form.email }}
+    {% if form.email.errors %}<ul class="errorlist">{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+    {{ form.password1 }}
+    {% if form.password1.errors %}<ul class="errorlist">{% for e in form.password1.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+    {{ form.password2 }}
+    {% if form.password2.errors %}<ul class="errorlist">{% for e in form.password2.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+    <label style="display:flex; gap:10px; align-items:flex-start; margin-top:16px; font-size:14px; line-height:1.5;">
+      <input type="checkbox" name="agree" value="1" required style="margin-top:3px;">
+      <span>Я ознакомлен(-а) и согласен(-на) со следующими документами:
+        <br><a href="{% url 'privacy' %}" target="_blank" rel="noopener">Политика конфиденциальности</a>
+        <br><a href="{% url 'consent_personal_data' %}" target="_blank" rel="noopener">Согласие на обработку персональных данных</a>
+        <br><a href="{% url 'offer' %}" target="_blank" rel="noopener">Публичная оферта</a>
+        <br><a href="{% url 'agreement' %}" target="_blank" rel="noopener">Пользовательское соглашение</a>
+      </span>
+    </label>
+    {% if form.agree.errors %}<ul class="errorlist">{% for e in form.agree.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    {% if form.non_field_errors %}<ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+    <button class="btn btn-gold btn-block" type="submit" style="margin-top:20px;">Создать аккаунт</button>
+
+    <div class="auth-helper" style="margin-top:16px;">
+      Уже есть аккаунт?<br>
+      <a href="{% url 'login' %}">Войти</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

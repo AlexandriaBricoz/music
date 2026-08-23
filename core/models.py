@@ -14,6 +14,8 @@ class User(AbstractUser):
     level = models.PositiveIntegerField("Уровень ученика", default=1)
     is_student = models.BooleanField("Ученик", default=True)
     bio = models.TextField("О себе", blank=True)
+    is_email_verified = models.BooleanField("E-mail подтверждён", default=False)
+    email_verified_at = models.DateTimeField("Когда подтверждён e-mail", null=True, blank=True)
 
     class Meta:
         verbose_name = "Пользователь"
@@ -976,3 +978,85 @@ class UserConsent(models.Model):
     def __str__(self):
         who = self.user or f"session:{self.session_key[:8]}"
         return f"{who} — {self.get_kind_display()} v{self.document_version} @ {self.created_at:%Y-%m-%d %H:%M}"
+
+
+class EmailToken(models.Model):
+    """Одноразовый токен по e-mail: подтверждение почты, сброс/смена пароля.
+
+    Храним только SHA-256 хеш токена. Ссылка содержит raw-токен;
+    сравнение — по хешу, поэтому дамп БД не даёт возможности подделать ссылку.
+    """
+    KIND_EMAIL_VERIFY = "email_verify"
+    KIND_PASSWORD_RESET = "password_reset"
+    KIND_EMAIL_CHANGE = "email_change"
+    KIND_CHOICES = [
+        (KIND_EMAIL_VERIFY, "Подтверждение e-mail"),
+        (KIND_PASSWORD_RESET, "Сброс пароля"),
+        (KIND_EMAIL_CHANGE, "Смена e-mail"),
+    ]
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name="email_tokens")
+    kind = models.CharField("Тип", max_length=20, choices=KIND_CHOICES)
+    token_hash = models.CharField("SHA-256(token)", max_length=64, db_index=True)
+    payload = models.CharField("Доп. данные (новый e-mail и т.п.)", max_length=254, blank=True)
+    expires_at = models.DateTimeField("Действует до")
+    used_at = models.DateTimeField("Использован", null=True, blank=True)
+    created_ip = models.GenericIPAddressField("IP", null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "E-mail токен"
+        verbose_name_plural = "E-mail токены"
+        indexes = [
+            models.Index(fields=("user", "kind")),
+            models.Index(fields=("kind", "expires_at")),
+        ]
+
+    def __str__(self):
+        return f"{self.user_id}: {self.kind} ({self.expires_at:%Y-%m-%d %H:%M})"
+
+    @staticmethod
+    def hash_token(raw: str) -> str:
+        import hashlib
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    def is_valid(self) -> bool:
+        from django.utils import timezone
+        return self.used_at is None and self.expires_at > timezone.now()
+
+    def mark_used(self):
+        from django.utils import timezone
+        self.used_at = timezone.now()
+        self.save(update_fields=["used_at"])
+
+    @classmethod
+    def issue(cls, user, kind: str, *, ttl_hours: int = 24,
+              payload: str = "", ip: str | None = None) -> tuple["EmailToken", str]:
+        """Выпускает токен и возвращает (объект, raw-токен). Raw — только здесь;
+        в БД сохраняется хеш."""
+        import secrets
+        from datetime import timedelta
+        from django.utils import timezone
+        # Инвалидируем прошлые непрочитанные токены того же типа для user.
+        cls.objects.filter(user=user, kind=kind, used_at__isnull=True).update(
+            used_at=timezone.now()
+        )
+        raw = secrets.token_urlsafe(32)
+        obj = cls.objects.create(
+            user=user, kind=kind,
+            token_hash=cls.hash_token(raw),
+            payload=payload[:254],
+            expires_at=timezone.now() + timedelta(hours=ttl_hours),
+            created_ip=ip,
+        )
+        return obj, raw
+
+    @classmethod
+    def consume(cls, raw: str, kind: str) -> "EmailToken | None":
+        """Находит валидный токен по raw-значению и типу. НЕ помечает used."""
+        h = cls.hash_token(raw)
+        obj = cls.objects.filter(token_hash=h, kind=kind).select_related("user").first()
+        if obj and obj.is_valid():
+            return obj
+        return None

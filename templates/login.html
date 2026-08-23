@@ -15,12 +15,27 @@
     {% if form.password.errors %}<ul class="errorlist">{% for e in form.password.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
     {% if form.non_field_errors %}<ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
 
+    {% for err in form.non_field_errors %}
+      {% if 'E-mail не подтверждён' in err %}
+        <form method="post" action="{% url 'resend_verification' %}" style="margin:8px 0;">
+          {% csrf_token %}
+          <input type="hidden" name="email" value="{{ form.data.username|default:'' }}">
+          <button type="submit" class="btn btn-outline btn-block" style="margin-top:4px;">Отправить письмо ещё раз</button>
+        </form>
+      {% endif %}
+    {% endfor %}
+
     <div class="auth-helper">
       Забыли пароль?<br>
       <a href="{% url 'password_reset' %}">Восстановить пароль</a>
     </div>
 
     <button class="btn btn-gold btn-block" type="submit">Войти</button>
+
+    <div class="auth-helper" style="margin-top:16px;">
+      Ещё нет аккаунта?<br>
+      <a href="{% url 'signup' %}">Зарегистрироваться</a>
+    </div>
   </form>
 </section>
 {% endblock %}
